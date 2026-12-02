@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(req: NextRequest) {
   try {
     const { roomName, participantName } = await req.json();
-    const wsUrl = process.env.wss://royal-tutorial-e0o38kdi.livekit.cloud;
+    const wsUrl = process.env."wss://royal-tutorial-e0o38kdi.livekit.cloud";
     const apiKey = process.env.APITZdduKMHQhj9;
     const apiSecret = process.env.Em4rxWll6164eBIrG1DIeC9XFHmcDOOs3sUqNfgODEB;
     const at = new AccessToken(apiKey!, apiSecret!, { identity: participantName, name: participantName });
