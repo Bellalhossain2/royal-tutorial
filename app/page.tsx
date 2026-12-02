@@ -1,51 +1,94 @@
-"use client"
-import { useState, useRef } from "react"
+"use client";
+import { useState, useRef, useEffect } from "react";
+import { Room, RoomEvent, createLocalTracks } from "livekit-client";
+
+const ROOMS = Array.from({ length: 15 }, (_, i) => `Room ${i + 1}`);
 
 export default function Home() {
-  const [name, setName] = useState("Bellal Hossain")
-  const [joined, setJoined] = useState(false)
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const [name, setName] = useState("");
+  const [selectedRoom, setSelectedRoom] = useState("Room 1");
+  const [joined, setJoined] = useState(false);
+  const [status, setStatus] = useState("");
+  const roomRef = useRef<Room | null>(null);
+  const localRef = useRef<HTMLDivElement>(null);
+  const remoteRef = useRef<HTMLDivElement>(null);
 
-  const joinClass = async () => {
-    setJoined(true)
+  const join = async () => {
+    if (!name) return alert("Enter your name");
+    setStatus("Connecting...");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
-      if (videoRef.current) videoRef.current.srcObject = stream
-    } catch (e) { alert("Allow Camera + Mic") }
-  }
+      const res = await fetch("/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomName: selectedRoom, participantName: name }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Token failed");
+
+      const room = new Room();
+      roomRef.current = room;
+
+      room.on(RoomEvent.TrackSubscribed, (track) => {
+        if (track.kind === "video" || track.kind === "audio") {
+          const el = track.attach();
+          if (track.kind === "video") { el.style.width = "100%"; el.style.borderRadius = "12px"; remoteRef.current?.appendChild(el); }
+          else remoteRef.current?.appendChild(el);
+        }
+      });
+      room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((e) => e.remove()));
+
+      await room.connect(data.url, data.token);
+      const tracks = await createLocalTracks({ audio: true, video: true });
+      for (const t of tracks) {
+        await room.localParticipant.publishTrack(t);
+        if (t.kind === "video") {
+          const el = t.attach();
+          el.style.width = "100%"; el.style.borderRadius = "12px";
+          localRef.current?.appendChild(el);
+        }
+      }
+      setJoined(true);
+      setStatus(`✅ Joined ${selectedRoom} as ${name}`);
+    } catch (e: any) {
+      setStatus("❌ " + e.message);
+    }
+  };
+
+  const leave = async () => {
+    await roomRef.current?.disconnect();
+    if (localRef.current) localRef.current.innerHTML = "";
+    if (remoteRef.current) remoteRef.current.innerHTML = "";
+    setJoined(false); setStatus("Left class");
+  };
 
   return (
-    <div style={{ background: "#FFD400", minHeight: "100vh", padding: 12, fontFamily: "sans-serif" }}>
-      <h1 style={{ textAlign: "center", fontSize: 22, fontWeight: 900 }}>👑 ROYAL LIVE CLASS</h1>
+    <div style={{ background: "#0a0a0a", color: "white", minHeight: "100vh", padding: 20, fontFamily: "sans-serif" }}>
+      <h1 style={{ color: "#FFD700", textAlign: "center", fontSize: 32 }}>👑 ROYAL TUTORIAL</h1>
+      <p style={{ textAlign: "center", color: "#aaa" }}>Live Classes • 15 Rooms • Teacher + Students</p>
 
-      <div style={{ display: "flex", gap: 12, background: "#FFCC00", padding: 12, borderRadius: 15 }}>
-        {/* LEFT - TEACHER LONG ROOM */}
-        <div style={{ width: "26%", minWidth: 220, minHeight: 600, background: "#000", borderRadius: 12, overflow: "hidden", position: "relative", border: "3px solid #fff" }}>
-          <video ref={videoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "rgba(0,0,0,.85)", color: "#fff", fontSize: 13, fontWeight: 800, textAlign: "center", padding: 10 }}>
-            TEACHER - LONG ROOM<br />{name} - Click for Full Screen
+      {!joined ? (
+        <div style={{ maxWidth: 420, margin: "30px auto", background: "#1a1a1a", padding: 24, borderRadius: 16, border: "1px solid #FFD700" }}>
+          <label>Your Name</label>
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ahmed" style={{ width: "100%", padding: 12, marginTop: 6, marginBottom: 16, borderRadius: 8, background: "#222", color: "white", border: "1px solid #333" }} />
+          <label>Select Room</label>
+          <select value={selectedRoom} onChange={(e) => setSelectedRoom(e.target.value)} style={{ width: "100%", padding: 12, marginTop: 6, marginBottom: 16, borderRadius: 8, background: "#222", color: "white" }}>
+            {ROOMS.map((r) => <option key={r}>{r}</option>)}
+          </select>
+          <button onClick={join} style={{ width: "100%", padding: 14, background: "#FFD700", color: "black", fontWeight: "bold", borderRadius: 8, border: "none", cursor: "pointer" }}>🎥 JOIN LIVE CLASS</button>
+          <p style={{ marginTop: 12, fontSize: 13, color: "#ccc", textAlign: "center" }}>{status}</p>
+        </div>
+      ) : (
+        <div style={{ maxWidth: 900, margin: "20px auto" }}>
+          <p style={{ textAlign: "center" }}>{status} <button onClick={leave} style={{ marginLeft: 10, padding: "8px 16px", background: "red", color: "white", border: "none", borderRadius: 8, cursor: "pointer" }}>Leave</button></p>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 16 }}>
+            <div><p>📹 You - {name}</p><div ref={localRef} style={{ background: "#222", borderRadius: 12, minHeight: 200 }} /></div>
+            <div><p>👩‍🏫 Teacher / Others</p><div ref={remoteRef} style={{ background: "#222", borderRadius: 12, minHeight: 200 }} /></div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8, marginTop: 24 }}>
+            {ROOMS.map((r) => <button key={r} onClick={() => setSelectedRoom(r)} style={{ padding: 10, borderRadius: 8, background: r === selectedRoom ? "#FFD700" : "#222", color: r === selectedRoom ? "black" : "white", border: "1px solid #444" }}>{r}</button>)}
           </div>
         </div>
-
-        {/* RIGHT - 15 ROOMS */}
-        <div style={{ flex: 1, display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10, alignContent: "start" }}>
-          {Array.from({ length: 15 }, (_, i) => i + 1).map((n) => (
-            <div key={n} onClick={joinClass} style={{ background: "#0a1e5c", color: "#fff", borderRadius: 10, padding: 16, textAlign: "center", cursor: "pointer", minHeight: 105, position: "relative" }}>
-              <div style={{ position: "absolute", top: 6, right: 6, background: "#FFCC00", color: "#000", fontSize: 10, fontWeight: 900, padding: "3px 7px", borderRadius: 8 }}>FULL</div>
-              <div style={{ width: 38, height: 38, background: "#FFCC00", color: "#000", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: 18, margin: "0 auto 6px" }}>{n}</div>
-              <b style={{ display: "block" }}>Room {n}</b>
-              <span style={{ fontSize: 11 }}>{joined ? "LIVE - Click to Join" : "EMPTY - Click to Join"}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div style={{ display: "flex", gap: 10, marginTop: 12, maxWidth: 600, margin: "12px auto" }}>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your Name" style={{ flex: 1, padding: 12, borderRadius: 10, border: "1px solid #ddd" }} />
-        <button onClick={joinClass} style={{ flex: 1, padding: 14, background: "#111", color: "#FFD400", fontWeight: 800, borderRadius: 10, border: 0 }}>
-          {joined ? "✅ JOINED - YOU ARE LIVE" : "JOIN GROUP CLASS"}
-        </button>
-      </div>
+      )}
     </div>
-  )
+  );
 } 
