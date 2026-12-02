@@ -24,3 +24,37 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+/* ===== ROYAL - Teacher Left Tall + 15 Rooms Right ===== */
+.class-layout{
+  display:flex !important;
+  gap:12px !important;
+  background:#FFCC00 !important;
+  padding:12px !important;
+  border-radius:15px !important;
+}
+#tBox{
+  width:26% !important;
+  min-width:220px !important;
+  min-height:600px !important;
+  background:#000 !important;
+  border-radius:12px !important;
+  flex-shrink:0 !important;
+}
+#grid{
+  flex:1 !important;
+  display:grid !important;
+  grid-template-columns:repeat(3,1fr) !important;
+  gap:10px !important;
+  align-content:start !important;
+}
+#grid > div{
+  background:#0a1e5c !important;
+  color:#fff !important;
+  border-radius:10px !important;
+  min-height:105px !important;
+}
+@media(max-width:768px){
+  .class-layout{ flex-direction:column !important; }
+  #tBox{ width:100% !important; min-height:320px !important; }
+  #grid{ grid-template-columns:repeat(2,1fr) !important; }
+} 
