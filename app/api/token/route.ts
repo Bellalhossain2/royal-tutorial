@@ -9,9 +9,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing roomName or participantName" }, { status: 400 });
     }
 
-    const wsUrl = process.env.wss://royal-tutorial-e0o38kdi.livekit.cloud;
-    const apiKey = process.env.APITZdduKMHQhj9;
-    const apiSecret = process.env.Em4rxWllZ6164eBIrG1DIeC9XFHmcDOOs3sUqNfgODEB;
+    const wsUrl = process.env.NEXT_PUBLIC_LIVEKIT_URL;
+    const apiKey = process.env.LIVEKIT_API_KEY;
+    const apiSecret = process.env.LIVEKIT_API_SECRET;
 
     if (!apiKey || !apiSecret || !wsUrl) {
       return NextResponse.json({ error: "LiveKit env vars missing in Vercel" }, { status: 500 });
