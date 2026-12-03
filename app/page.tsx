@@ -31,11 +31,20 @@ export default function Home() {
       peer.on("open", () => {
         setJoined(true);
         if (role === "student") {
-          const call = peer.call("royal-room-" + room + "-teacher", stream);
+          const dc:any = peer.connect("royal-room-" + room + "-teacher");
+      dc.on("open", ()=>{ dataConnRef.current = dc; });
+      const call = peer.call("royal-room-" + room + "-teacher", stream);
           call.on("stream", (s: any) => addPeer("royal-room-" + room + "-teacher", s, "Teacher"));
         }
       });
-      peer.on("call", (call: any) => {
+      peer.on("connection", (conn: any) => {
+      conn.on("data", (d: any) => {
+        if (d && d.type === "raise-hand") {
+          setRaisedHands((prev:any) => ({...prev, [d.name]: d.raised}));
+        }
+      });
+    });
+    peer.on("call", (call: any) => {
         call.answer(stream);
         call.on("stream", (s: any) => {
           const parts = call.peer.split("-");
@@ -56,7 +65,17 @@ export default function Home() {
       myVideoRef.current.play().catch(()=>{});
     }
   }, [joined]);
-  const leave = () => {
+  const toggleRaise = () => {
+      const next = !myRaised;
+      setMyRaised(next);
+      if (role === "student" && dataConnRef.current) {
+        try { dataConnRef.current.send({type:"raise-hand", name: name || "Student", raised: next}); } catch(e){}
+      }
+      if (role === "teacher") {
+        setRaisedHands((prev:any)=>({...prev, [name||"Teacher"]: next}));
+      }
+    };
+    const leave = () => {
     peerRef.current?.destroy();
     myStreamRef.current?.getTracks().forEach((t: any) => t.stop());
     setJoined(false); setPeers([]); setRole("none");
@@ -95,7 +114,7 @@ export default function Home() {
           <div style={{ background: "#222", padding: 20, borderRadius: 12, maxWidth: 400, margin: "20px auto" }}>
             <h2>{role === "teacher" ? "👩‍🏫 Teacher Login" : "🧑‍🎓 Student Login"}</h2>
             <input placeholder="Your Name" value={name} onChange={(e) => setName(e.target.value)} style={{ width: "100%", padding: 12, marginBottom: 10, borderRadius: 8, color: "black" }} />
-            <select value={room} onChange={(e) => setRoom(e.target.value)} style={{ width: "100%", padding: 12, marginBottom: 10, borderRadius: 8, color: "black" }}>
+            <select value={room} {Object.values(raisedHands).filter(Boolean).length > 0 ? " | ✋ Hands: " + Object.keys(raisedHands).filter((k:any)=>raisedHands[k]).join(", ") : ""} onChange={(e) => setRoom(e.target.value)} style={{ width: "100%", padding: 12, marginBottom: 10, borderRadius: 8, color: "black" }}>
               {Array.from({ length: 15 }, (_, i) => <option key={i} value={String(i + 1)}>Room {i + 1}</option>)}
             </select>
             <button onClick={join} style={{ width: "100%", padding: 12, background: role === "teacher" ? "gold" : "#2563eb", color: role === "teacher" ? "black" : "white", fontWeight: "bold", borderRadius: 8 }}>{role === "teacher" ? "Start Class" : "Join Class"}</button>
@@ -113,6 +132,7 @@ export default function Home() {
         <h2 style={{ color: "gold", margin: 0 }}>👑 ROYAL - Room {room}</h2>
         <button onClick={toggleMute} style={{ background: muted ? "red" : "#333", color: "white", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer" }}>{muted ? "Unmute 🎙️" : "Mute 🔇"}</button>
 <button onClick={toggleCam} style={{ background: camOff ? "red" : "#333", color: "white", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer" }}>{camOff ? "Camera On 📷" : "Camera Off 🚫"}</button>         <button onClick={leave} style={{ background: "red", color: "white", padding: "8px 14px", borderRadius: 8 }}>Leave</button>
+        <button onClick={toggleRaise} style={{ padding: "8px 14px", borderRadius: 8, background: myRaised ? "#facc15" : "white", color: "black", border: "1px solid #ccc", fontWeight: "bold" }}>{myRaised ? "✋ Lower Hand" : "✋ Raise Hand"}</button>
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 10, height: "calc(100vh - 70px)" }}>
         <div style={{ flex: 2, background: "#111", borderRadius: 12, border: "2px solid gold", overflow: "hidden", position: "relative" }}>
