@@ -92,7 +92,8 @@ export default function Home() {
     <div style={{ background: "black", color: "white", minHeight: "100vh", padding: 10 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h2 style={{ color: "gold", margin: 0 }}>👑 ROYAL - Room {room}</h2>
-        <button onClick={leave} style={{ background: "red", color: "white", padding: "8px 14px", borderRadius: 8 }}>Leave</button>
+        <button onClick={toggleMute} style={{ background: muted ? "red" : "#333", color: "white", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer" }}>{muted ? "Unmute 🎙️" : "Mute 🔇"}</button>
+<button onClick={toggleCam} style={{ background: camOff ? "red" : "#333", color: "white", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer" }}>{camOff ? "Camera On 📷" : "Camera Off 🚫"}</button>         <button onClick={leave} style={{ background: "red", color: "white", padding: "8px 14px", borderRadius: 8 }}>Leave</button>
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 10, height: "calc(100vh - 70px)" }}>
         <div style={{ flex: 2, background: "#111", borderRadius: 12, border: "2px solid gold", overflow: "hidden", position: "relative" }}>
