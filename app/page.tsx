@@ -1,167 +1,160 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
-import { Room, RoomEvent, createLocalTracks, RemoteParticipant, Track } from "livekit-client";
-
-const ROOMS = Array.from({ length: 15 }, (_, i) => `Room ${i + 1}`);
+import { useEffect, useRef, useState } from "react";
+import Peer from "peerjs";
 
 export default function Home() {
   const [name, setName] = useState("");
-  const [selectedRoom, setSelectedRoom] = useState("Room 1");
+  const [room, setRoom] = useState("1");
   const [joined, setJoined] = useState(false);
-  const [status, setStatus] = useState("");
-  const roomRef = useRef<Room | null>(null);
-  const localRef = useRef<HTMLDivElement>(null);
-  const remoteRef = useRef<HTMLDivElement>(null);
-
-  // Keep one div per remote person, so videos don't stack
-  const remoteDivs = useRef<Map<string, HTMLDivElement>>(new Map());
-
-  const getRemoteDiv = (participantId: string, participantName: string) => {
-    if (!remoteDivs.current.has(participantId)) {
-      const div = document.createElement("div");
-      div.style.position = "relative";
-      div.style.background = "#222";
-      div.style.borderRadius = "12px";
-      div.style.overflow = "hidden";
-      div.style.minHeight = "200px";
-      const label = document.createElement("p");
-      label.innerText = `👩‍🏫 ${participantName}`;
-      label.style.position = "absolute";
-      label.style.top = "8px";
-      label.style.left = "8px";
-      label.style.zIndex = "10";
-      label.style.background = "rgba(0,0,0,0.6)";
-      label.style.padding = "4px 8px";
-      label.style.borderRadius = "6px";
-      label.style.fontSize = "12px";
-      div.appendChild(label);
-      remoteRef.current?.appendChild(div);
-      remoteDivs.current.set(participantId, div);
-    }
-    return remoteDivs.current.get(participantId)!;
-  };
+  const [peers, setPeers] = useState<{id: string, name: string, stream: MediaStream}[]>([]);
+  const [myId, setMyId] = useState("");
+  const myVideoRef = useRef<HTMLVideoElement>(null);
+  const myStreamRef = useRef<MediaStream | null>(null);
+  const peerRef = useRef<Peer | null>(null);
+  const peersRef = useRef<{[key: string]: any}>({});
 
   const join = async () => {
     if (!name) return alert("Enter your name");
-    setStatus("Connecting...");
-    try {
-      const res = await fetch("/api/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomName: selectedRoom, participantName: name }),
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    myStreamRef.current = stream;
+    if (myVideoRef.current) {
+      myVideoRef.current.srcObject = stream;
+      myVideoRef.current.play().catch(()=>{});
+    }
+
+    const peerId = `royal-${room}-${name}-${Math.floor(Math.random()*10000)}`;
+    const peer = new Peer(peerId);
+    peerRef.current = peer;
+
+    peer.on("open", (id) => {
+      setMyId(id);
+      setJoined(true);
+      // Tell everyone in this room I am here - using PeerJS discovery via broadcast
+      // We use a simple trick: try to connect to known pattern - instead we use localStorage sync via polling server
+      // For now, we will poll a free room list
+      announce(id);
+    });
+
+    peer.on("call", (call) => {
+      // Someone is calling ME - I MUST answer with my video
+      call.answer(myStreamRef.current!);
+      call.on("stream", (remoteStream) => {
+        addPeer(call.peer, remoteStream);
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Token failed");
+    });
 
-      const room = new Room();
-      roomRef.current = room;
-
-      // FIX 1: When someone joins, attach their video to THEIR OWN box
-      room.on(RoomEvent.TrackSubscribed, (track, publication, participant: RemoteParticipant) => {
-        if (track.kind === Track.Kind.Video) {
-          const el = track.attach();
-          el.style.width = "100%";
-          el.style.borderRadius = "12px";
-          el.style.display = "block";
-          const div = getRemoteDiv(participant.identity, participant.name || participant.identity);
-          div.appendChild(el);
+    peer.on("connection", (conn) => {
+      conn.on("data", (data: any) => {
+        if (data.type === "new-peer") {
+          // Someone new joined, I call THEM
+          callPeer(data.peerId, data.peerName);
         }
-        if (track.kind === Track.Kind.Audio) {
-          const el = track.attach();
-          divAppendAudio(el);
-        }
       });
+    });
 
-      const divAppendAudio = (el: HTMLElement) => {
-        el.style.display = "none";
-        remoteRef.current?.appendChild(el);
-      };
+    async function announce(id: string) {
+      // Store my id in a shared place - using PeerJS cloud via connecting to a host peer
+      // Simple approach: use the room host id
+      const hostId = `royal-room-${room}-host`;
+      if (id.includes(hostId)) return;
+      try {
+        const conn = peer.connect(hostId);
+        conn.on("open", () => {
+          conn.send({ type: "new-peer", peerId: id, peerName: name });
+        });
+      } catch {}
+      // Also become host if no host - create host peer logic below
+      setTimeout(() => tryBecomeHost(), 1000);
+    }
 
-      // FIX 2: Remove that person's box when they leave
-      room.on(RoomEvent.TrackUnsubscribed, (track, publication, participant) => {
-        track.detach().forEach((e) => e.remove());
-      });
-      room.on(RoomEvent.ParticipantDisconnected, (participant) => {
-        const div = remoteDivs.current.get(participant.identity);
-        if (div) div.remove();
-        remoteDivs.current.delete(participant.identity);
-      });
-
-      await room.connect(data.url, data.token);
-
-      // FIX 3: Show people who were ALREADY in the room before you joined
-      room.remoteParticipants.forEach((p) => {
-        p.trackPublications.forEach((pub) => {
-          if (pub.track) {
-            const track = pub.track;
-            if (track.kind === Track.Kind.Video) {
-              const el = track.attach();
-              el.style.width = "100%";
-              const div = getRemoteDiv(p.identity, p.name || p.identity);
-              div.appendChild(el);
+    function tryBecomeHost() {
+      // Host peer listens for new peers and tells everyone
+      const hostPeer = new Peer(`royal-room-${room}-host`);
+      hostPeer.on("open", () => {
+        let known: any[] = [];
+        hostPeer.on("connection", (conn) => {
+          conn.on("data", (data: any) => {
+            if (data.type === "new-peer") {
+              // Tell all old peers about new peer, and new peer about old peers
+              known.forEach((old) => {
+                // tell old to call new
+                try {
+                  const c1 = hostPeer.connect(old.peerId);
+                  c1.on("open", () => c1.send({ type: "new-peer", peerId: data.peerId, peerName: data.peerName }));
+                } catch {}
+                // tell new to call old
+                try {
+                  const c2 = hostPeer.connect(data.peerId);
+                  c2.on("open", () => c2.send({ type: "new-peer", peerId: old.peerId, peerName: old.peerName }));
+                } catch {}
+              });
+              known.push(data);
             }
-          }
+          });
         });
       });
+      hostPeer.on("error", () => {
+        // Host already exists, that's good - do nothing
+        hostPeer.destroy();
+      });
+    }
 
-      // FIX 4: Clear old local video before adding new one
-      if (localRef.current) localRef.current.innerHTML = "";
-      const tracks = await createLocalTracks({ audio: true, video: true });
-      for (const t of tracks) {
-        await room.localParticipant.publishTrack(t);
-        if (t.kind === Track.Kind.Video) {
-          const el = t.attach();
-          el.style.width = "100%";
-          el.style.borderRadius = "12px";
-          // Mirror for selfie view
-          (el as HTMLVideoElement).style.transform = "scaleX(-1)";
-          localRef.current?.appendChild(el);
-        }
-      }
-      setJoined(true);
-      setStatus(`✅ Joined ${selectedRoom} as ${name}`);
-    } catch (e: any) {
-      setStatus("❌ " + e.message);
+    function callPeer(peerId: string, peerName: string) {
+      if (peersRef.current[peerId]) return;
+      const call = peer.call(peerId, myStreamRef.current!);
+      peersRef.current[peerId] = call;
+      call.on("stream", (remoteStream) => {
+        addPeer(peerId, remoteStream, peerName);
+      });
+    }
+
+    function addPeer(id: string, stream: MediaStream, peerName = "Student") {
+      setPeers((prev) => {
+        if (prev.find((p) => p.id === id)) return prev;
+        return [...prev, { id, name: peerName, stream }];
+      });
     }
   };
 
-  const leave = async () => {
-    await roomRef.current?.disconnect();
-    if (localRef.current) localRef.current.innerHTML = "";
-    if (remoteRef.current) remoteRef.current.innerHTML = "";
-    remoteDivs.current.clear();
+  const leave = () => {
+    peerRef.current?.destroy();
+    myStreamRef.current?.getTracks().forEach((t) => t.stop());
     setJoined(false);
-    setStatus("Left class");
+    setPeers([]);
   };
 
   return (
-    <div style={{ background: "#0a0a0a", color: "white", minHeight: "100vh", padding: 20, fontFamily: "sans-serif" }}>
-      <h1 style={{ color: "#FFD700", textAlign: "center", fontSize: 32 }}>👑 ROYAL TUTORIAL</h1>
-      <p style={{ textAlign: "center", color: "#aaa" }}>Live Classes • 15 Rooms • Teacher + Students</p>
-
+    <div style={{ background: "black", color: "white", minHeight: "100vh", padding: 20, textAlign: "center" }}>
+      <h1 style={{ color: "gold", fontSize: 32 }}>👑 ROYAL TUTORIAL</h1>
+      <p>Live Classes • 15 Rooms • Teacher + Students</p>
       {!joined ? (
-        <div style={{ maxWidth: 420, margin: "30px auto", background: "#1a1a1a", padding: 24, borderRadius: 16, border: "1px solid #FFD700" }}>
-          <label>Your Name</label>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ahmed" style={{ width: "100%", padding: 12, marginTop: 6, marginBottom: 16, borderRadius: 8, background: "#222", color: "white", border: "1px solid #333" }} />
-          <label>Select Room</label>
-          <select value={selectedRoom} onChange={(e) => setSelectedRoom(e.target.value)} style={{ width: "100%", padding: 12, marginTop: 6, marginBottom: 16, borderRadius: 8, background: "#222", color: "white" }}>
-            {ROOMS.map((r) => <option key={r}>{r}</option>)}
+        <div style={{ background: "#222", padding: 20, borderRadius: 12, maxWidth: 400, margin: "20px auto" }}>
+          <input placeholder="Your Name - e.g. Bellal" value={name} onChange={(e) => setName(e.target.value)} style={{ width: "100%", padding: 12, marginBottom: 10, borderRadius: 8, color: "black" }} />
+          <select value={room} onChange={(e) => setRoom(e.target.value)} style={{ width: "100%", padding: 12, marginBottom: 10, borderRadius: 8, color: "black" }}>
+            {Array.from({ length: 15 }, (_, i) => <option key={i} value={String(i + 1)}>Room {i + 1}</option>)}
           </select>
-          <button onClick={join} style={{ width: "100%", padding: 14, background: "#FFD700", color: "black", fontWeight: "bold", borderRadius: 8, border: "none", cursor: "pointer" }}>🎥 JOIN LIVE CLASS</button>
-          <p style={{ marginTop: 12, fontSize: 13, color: "#ccc", textAlign: "center" }}>{status}</p>
+          <button onClick={join} style={{ width: "100%", padding: 12, background: "gold", color: "black", fontWeight: "bold", borderRadius: 8 }}>Join Class</button>
         </div>
       ) : (
-        <div style={{ maxWidth: 900, margin: "20px auto" }}>
-          <p style={{ textAlign: "center" }}>{status} <button onClick={leave} style={{ marginLeft: 10, padding: "8px 16px", background: "red", color: "white", border: "none", borderRadius: 8, cursor: "pointer" }}>Leave</button></p>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 16 }}>
-            <div><p>📹 You - {name}</p><div ref={localRef} style={{ background: "#222", borderRadius: 12, minHeight: 200, overflow: "hidden" }} /></div>
-            <div><p>👩‍🏫 Teacher / Others</p><div ref={remoteRef} style={{ display: "flex", flexDirection: "column", gap: 12 }} /></div>
+        <div>
+          <p>✅ Joined Room {room} as {name} <button onClick={leave} style={{ background: "red", color: "white", padding: "6px 12px", borderRadius: 8, marginLeft: 10 }}>Leave</button></p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
+            <div><p>📹 You - {name}</p><video ref={myVideoRef} autoPlay muted playsInline style={{ width: 300, height: 200, background: "#333", borderRadius: 10 }} /></div>
+            {peers.map((p) => (
+              <PeerVideo key={p.id} name={p.name} stream={p.stream} />
+            ))}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8, marginTop: 24 }}>
-            {ROOMS.map((r) => <button key={r} onClick={() => setSelectedRoom(r)} style={{ padding: 10, borderRadius: 8, background: r === selectedRoom ? "#FFD700" : "#222", color: r === selectedRoom ? "black" : "white", border: "1px solid #444" }}>{r}</button>)}
-          </div>
+          {peers.length === 0 && <p style={{ marginTop: 20, color: "#aaa" }}>Waiting for others to join Room {room}...</p>}
         </div>
       )}
     </div>
   );
+}
+
+function PeerVideo({ name, stream }: { name: string, stream: MediaStream }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    if (ref.current) { ref.current.srcObject = stream; ref.current.play().catch(()=>{}); }
+  }, [stream]);
+  return <div><p>👩‍🏫 {name}</p><video ref={ref} autoPlay playsInline style={{ width: 300, height: 200, background: "#333", borderRadius: 10 }} /></div>;
 } 
