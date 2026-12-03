@@ -31,8 +31,12 @@ export default function Home() {
       });
       peer.on("call", (call) => {
         call.answer(stream);
-        call.on("stream", (s) => addPeer(call.peer, s, call.peer.includes("teacher") ? "Teacher" : call.peer));
-      });
+call.on("stream", (s) => {
+  const parts = call.peer.split("-");
+  const niceName = call.peer.includes("teacher") ? "Teacher" : (parts[3] || call.peer);
+  addPeer(call.peer, s, niceName);
+}); 
+     
       peer.on("error", (err: any) => {
         if (err.type === "peer-unavailable") alert("Teacher must join Room " + room + " FIRST");
       });
