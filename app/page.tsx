@@ -7,6 +7,8 @@ export default function Home() {
   const [room, setRoom] = useState<string>("1");
   const [joined, setJoined] = useState(false);
   const [peers, setPeers] = useState<any[]>([]);
+    const [muted, setMuted] = useState(false);
+  const [camOff, setCamOff] = useState(false); 
   const myVideoRef = useRef<any>(null);
   const myStreamRef = useRef<any>(null);
   const peerRef = useRef<any>(null);
