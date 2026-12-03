@@ -43,9 +43,8 @@ call.on("stream", (s) => {
       function addPeer(id: string, stream: MediaStream, peerName: string) {
         setPeers((prev) => prev.find((p) => p.id === id) ? prev : [...prev, { id, name: peerName, stream }]);
       }
-    } catch (e) { alert("Camera blocked! Allow Camera and refresh."); }
-  };
-
+    } catch (e) { alert("Camera blocked! Allow Camera and refresh.");
+    }};
   useEffect(() => {
     if (joined && myVideoRef.current && myStreamRef.current) {
       myVideoRef.current.srcObject = myStreamRef.current;
