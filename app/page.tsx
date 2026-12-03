@@ -128,4 +128,3 @@ function PeerVideoSmall({ stream }: any) {
   useEffect(() => { if (ref.current) { ref.current.srcObject = stream; ref.current.play().catch(()=>{}); } }, [stream]);
   return <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
 }
-ENDOFFILE 
