@@ -61,8 +61,8 @@ export default function Home() {
     myStreamRef.current?.getTracks().forEach((t: any) => t.stop());
     setJoined(false); setPeers([]); setRole("none");
   };
-  if (!joined) {
-    const toggleMute = () => {
+
+  const toggleMute = () => {
     if (myStreamRef.current) {
       myStreamRef.current.getAudioTracks().forEach((tr: any) => tr.enabled = muted);
       setMuted(!muted);
@@ -72,6 +72,13 @@ export default function Home() {
     if (myStreamRef.current) {
       myStreamRef.current.getVideoTracks().forEach((tr: any) => tr.enabled = camOff);
       setCamOff(!camOff);
+    }
+  };
+  if (!joined) {
+    const toggleMute = () => {
+    if (myStreamRef.current) {
+      myStreamRef.current.getAudioTracks().forEach((tr: any) => tr.enabled = muted);
+      setMuted(!muted);
     }
   };
   return (
