@@ -2,18 +2,18 @@
 import { useEffect, useRef, useState } from "react";
 import Peer from "peerjs";
 export default function Home() {
-  const [role, setRole] = useState("none");
-  const [name, setName] = useState("");
-  const [room, setRoom] = useState("1");
+  const [role, setRole] = useState<string>("none");
+  const [name, setName] = useState<string>("");
+  const [room, setRoom] = useState<string>("1");
   const [joined, setJoined] = useState(false);
-  const [peers, setPeers] = useState([]);
-  const myVideoRef = useRef(null);
-  const myStreamRef = useRef(null);
-  const peerRef = useRef(null);
-  const cleanName = (n) => n.replace(/[^a-zA-Z0-9]/g, "") || "User";
-  const addPeer = (id, stream, peerName) => {
-    setPeers((prev) => {
-      if (prev.find((p) => p.id === id)) return prev;
+  const [peers, setPeers] = useState<any[]>([]);
+  const myVideoRef = useRef<any>(null);
+  const myStreamRef = useRef<any>(null);
+  const peerRef = useRef<any>(null);
+  const cleanName = (n: string) => n.replace(/[^a-zA-Z0-9]/g, "") || "User";
+  const addPeer = (id: string, stream: any, peerName: string) => {
+    setPeers((prev: any[]) => {
+      if (prev.find((p: any) => p.id === id)) return prev;
       return [...prev, { id, name: peerName, stream }];
     });
   };
@@ -30,18 +30,18 @@ export default function Home() {
         setJoined(true);
         if (role === "student") {
           const call = peer.call("royal-room-" + room + "-teacher", stream);
-          call.on("stream", (s) => addPeer("royal-room-" + room + "-teacher", s, "Teacher"));
+          call.on("stream", (s: any) => addPeer("royal-room-" + room + "-teacher", s, "Teacher"));
         }
       });
-      peer.on("call", (call) => {
+      peer.on("call", (call: any) => {
         call.answer(stream);
-        call.on("stream", (s) => {
+        call.on("stream", (s: any) => {
           const parts = call.peer.split("-");
           const niceName = call.peer.includes("teacher") ? "Teacher" : (parts[3] || call.peer);
           addPeer(call.peer, s, niceName);
         });
       });
-      peer.on("error", (err) => {
+      peer.on("error", (err: any) => {
         if (err.type === "peer-unavailable") alert("Teacher must join Room " + room + " FIRST");
       });
     } catch (e) {
@@ -56,7 +56,7 @@ export default function Home() {
   }, [joined]);
   const leave = () => {
     peerRef.current?.destroy();
-    myStreamRef.current?.getTracks().forEach((t) => t.stop());
+    myStreamRef.current?.getTracks().forEach((t: any) => t.stop());
     setJoined(false); setPeers([]); setRole("none");
   };
   if (!joined) {
@@ -84,8 +84,8 @@ export default function Home() {
       </div>
     );
   }
-  const teacherPeer = peers.find((p) => p.id.includes("teacher"));
-  const studentPeers = peers.filter((p) => !p.id.includes("teacher"));
+  const teacherPeer = peers.find((p: any) => p.id.includes("teacher"));
+  const studentPeers = peers.filter((p: any) => !p.id.includes("teacher"));
   return (
     <div style={{ background: "black", color: "white", minHeight: "100vh", padding: 10 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -107,7 +107,7 @@ export default function Home() {
               <video ref={myVideoRef} autoPlay muted playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
           )}
-          {studentPeers.map((p) => (
+          {studentPeers.map((p: any) => (
             <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 160, position: "relative" }}>
               <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{p.name}</p>
               <PeerVideoSmall stream={p.stream} />
@@ -118,14 +118,14 @@ export default function Home() {
     </div>
   );
 }
-function PeerVideoFull({ stream }) {
-  const ref = useRef(null);
+function PeerVideoFull({ stream }: any) {
+  const ref = useRef<any>(null);
   useEffect(() => { if (ref.current) { ref.current.srcObject = stream; ref.current.play().catch(()=>{}); } }, [stream]);
   return <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
 }
-function PeerVideoSmall({ stream }) {
-  const ref = useRef(null);
+function PeerVideoSmall({ stream }: any) {
+  const ref = useRef<any>(null);
   useEffect(() => { if (ref.current) { ref.current.srcObject = stream; ref.current.play().catch(()=>{}); } }, [stream]);
   return <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
 }
-EOF 
+ENDOFFILE 
