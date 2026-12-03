@@ -114,7 +114,7 @@ export default function Home() {
           <div style={{ background: "#222", padding: 20, borderRadius: 12, maxWidth: 400, margin: "20px auto" }}>
             <h2>{role === "teacher" ? "👩‍🏫 Teacher Login" : "🧑‍🎓 Student Login"}</h2>
             <input placeholder="Your Name" value={name} onChange={(e) => setName(e.target.value)} style={{ width: "100%", padding: 12, marginBottom: 10, borderRadius: 8, color: "black" }} />
-            <select value={room} {Object.values(raisedHands).filter(Boolean).length > 0 ? " | ✋ Hands: " + Object.keys(raisedHands).filter((k:any)=>raisedHands[k]).join(", ") : ""} onChange={(e) => setRoom(e.target.value)} style={{ width: "100%", padding: 12, marginBottom: 10, borderRadius: 8, color: "black" }}>
+            <select value={room} onChange={(e) => setRoom(e.target.value)} style={{ width: "100%", padding: 12, marginBottom: 10, borderRadius: 8, color: "black" }}>
               {Array.from({ length: 15 }, (_, i) => <option key={i} value={String(i + 1)}>Room {i + 1}</option>)}
             </select>
             <button onClick={join} style={{ width: "100%", padding: 12, background: role === "teacher" ? "gold" : "#2563eb", color: role === "teacher" ? "black" : "white", fontWeight: "bold", borderRadius: 8 }}>{role === "teacher" ? "Start Class" : "Join Class"}</button>
@@ -132,7 +132,6 @@ export default function Home() {
         <h2 style={{ color: "gold", margin: 0 }}>👑 ROYAL - Room {room}</h2>
         <button onClick={toggleMute} style={{ background: muted ? "red" : "#333", color: "white", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer" }}>{muted ? "Unmute 🎙️" : "Mute 🔇"}</button>
 <button onClick={toggleCam} style={{ background: camOff ? "red" : "#333", color: "white", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer" }}>{camOff ? "Camera On 📷" : "Camera Off 🚫"}</button>         <button onClick={leave} style={{ background: "red", color: "white", padding: "8px 14px", borderRadius: 8 }}>Leave</button>
-        <button onClick={toggleRaise} style={{ padding: "8px 14px", borderRadius: 8, background: myRaised ? "#facc15" : "white", color: "black", border: "1px solid #ccc", fontWeight: "bold" }}>{myRaised ? "✋ Lower Hand" : "✋ Raise Hand"}</button>
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 10, height: "calc(100vh - 70px)" }}>
         <div style={{ flex: 2, background: "#111", borderRadius: 12, border: "2px solid gold", overflow: "hidden", position: "relative" }}>
@@ -149,7 +148,20 @@ export default function Home() {
               <video ref={myVideoRef} autoPlay muted playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
           )}
-          {studentPeers.map((p: any) => (
+          {
+      {joined && (
+        <>
+          <div style={{ position: "fixed", bottom: 20, right: 20, zIndex: 9999, display: "flex", gap: 10, alignItems: "center" }}>
+            <button onClick={toggleRaise} style={{ padding: "12px 18px", borderRadius: 999, background: myRaised ? "#facc15" : "white", color: "black", border: "2px solid #000", fontWeight: "bold", fontSize: 16, cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>{myRaised ? "✋ Lower Hand" : "✋ Raise Hand"}</button>
+          </div>
+          {Object.keys(raisedHands).filter((k:any)=>raisedHands[k]).length > 0 && (
+            <div style={{ position: "fixed", top: 10, left: "50%", transform: "translateX(-50%)", zIndex: 9999, background: "#facc15", color: "black", padding: "10px 18px", borderRadius: 999, fontWeight: "bold", boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>
+              ✋ Hands Raised: {Object.keys(raisedHands).filter((k:any)=>raisedHands[k]).join(", ")}
+            </div>
+          )}
+        </>
+      )}
+studentPeers.map((p: any) => (
             <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 160, position: "relative" }}>
               <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{p.name}</p>
               <PeerVideoSmall stream={p.stream} />
