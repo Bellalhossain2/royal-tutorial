@@ -161,7 +161,7 @@ export default function Home() {
           )}
         </>
       )}
-studentPeers.map((p: any) => (
+{studentPeers.map((p: any) => (
             <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 160, position: "relative" }}>
               <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{p.name}</p>
               <PeerVideoSmall stream={p.stream} />
