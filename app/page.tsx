@@ -62,7 +62,19 @@ export default function Home() {
     setJoined(false); setPeers([]); setRole("none");
   };
   if (!joined) {
-    return (
+    const toggleMute = () => {
+    if (myStreamRef.current) {
+      myStreamRef.current.getAudioTracks().forEach((tr: any) => tr.enabled = muted);
+      setMuted(!muted);
+    }
+  };
+  const toggleCam = () => {
+    if (myStreamRef.current) {
+      myStreamRef.current.getVideoTracks().forEach((tr: any) => tr.enabled = camOff);
+      setCamOff(!camOff);
+    }
+  };
+  return (
       <div style={{ background: "black", color: "white", minHeight: "100vh", padding: 20, textAlign: "center" }}>
         <h1 style={{ color: "gold", fontSize: 34 }}>👑 ROYAL TUTORIAL</h1>
         <p>Live Classes - 15 Rooms</p>
