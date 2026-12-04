@@ -1,50 +1,57 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Peer from "peerjs";
+
 export default function Home() {
   const [role, setRole] = useState<string>("none");
   const [name, setName] = useState<string>("");
   const [room, setRoom] = useState<string>("1");
   const [joined, setJoined] = useState(false);
   const [peers, setPeers] = useState<any[]>([]);
-    const [muted, setMuted] = useState(false);
-  const [camOff, setCamOff] = useState(false); 
+  const [muted, setMuted] = useState(false);
+  const [camOff, setCamOff] = useState(false);
+  const [myRaised, setMyRaised] = useState(false);
+  const [raisedHands, setRaisedHands] = useState<any>({});
   const myVideoRef = useRef<any>(null);
   const myStreamRef = useRef<any>(null);
   const peerRef = useRef<any>(null);
+  const dataConnRef = useRef<any>(null);
+
   const cleanName = (n: string) => n.replace(/[^a-zA-Z0-9]/g, "") || "User";
+
   const addPeer = (id: string, stream: any, peerName: string) => {
     setPeers((prev: any[]) => {
       if (prev.find((p: any) => p.id === id)) return prev;
       return [...prev, { id, name: peerName, stream }];
     });
   };
+
   const join = async () => {
     if (!name.trim()) return alert("Enter your name");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
       myStreamRef.current = stream;
       const safeName = cleanName(name);
-      const peerId = role === "teacher" ? "royal-room-" + room + "-teacher" : "royal-room-" + room + "-" + safeName + "-" + Math.floor(Math.random()*10000);
+      const peerId = role === "teacher" ? "royal-room-" + room + "-teacher" : "royal-room-" + room + "-" + safeName + "-" + Math.floor(Math.random() * 10000);
       const peer = new Peer(peerId);
       peerRef.current = peer;
       peer.on("open", () => {
         setJoined(true);
         if (role === "student") {
-          const dc:any = peer.connect("royal-room-" + room + "-teacher");
-      dc.on("open", ()=>{ dataConnRef.current = dc; });
-      const call = peer.call("royal-room-" + room + "-teacher", stream);
+          const dc: any = peer.connect("royal-room-" + room + "-teacher");
+          dc.on("open", () => { dataConnRef.current = dc; });
+          const call = peer.call("royal-room-" + room + "-teacher", stream);
           call.on("stream", (s: any) => addPeer("royal-room-" + room + "-teacher", s, "Teacher"));
         }
       });
       peer.on("connection", (conn: any) => {
-      conn.on("data", (d: any) => {
-        if (d && d.type === "raise-hand") {
-          setRaisedHands((prev:any) => ({...prev, [d.name]: d.raised}));
-        }
+        conn.on("data", (d: any) => {
+          if (d && d.type === "raise-hand") {
+            setRaisedHands((prev: any) => ({ ...prev, [d.name]: d.raised }));
+          }
+        });
       });
-    });
-    peer.on("call", (call: any) => {
+      peer.on("call", (call: any) => {
         call.answer(stream);
         call.on("stream", (s: any) => {
           const parts = call.peer.split("-");
@@ -59,26 +66,30 @@ export default function Home() {
       alert("Camera blocked! Allow Camera and refresh.");
     }
   };
+
   useEffect(() => {
     if (joined && myVideoRef.current && myStreamRef.current) {
       myVideoRef.current.srcObject = myStreamRef.current;
-      myVideoRef.current.play().catch(()=>{});
+      myVideoRef.current.play().catch(() => {});
     }
   }, [joined]);
+
   const toggleRaise = () => {
-      const next = !myRaised;
-      setMyRaised(next);
-      if (role === "student" && dataConnRef.current) {
-        try { dataConnRef.current.send({type:"raise-hand", name: name || "Student", raised: next}); } catch(e){}
-      }
-      if (role === "teacher") {
-        setRaisedHands((prev:any)=>({...prev, [name||"Teacher"]: next}));
-      }
-    };
-    const leave = () => {
+    const next = !myRaised;
+    setMyRaised(next);
+    if (role === "student" && dataConnRef.current) {
+      try { dataConnRef.current.send({ type: "raise-hand", name: name || "Student", raised: next }); } catch (e) {}
+    }
+    if (role === "teacher") {
+      setRaisedHands((prev: any) => ({ ...prev, [name || "Teacher"]: next }));
+    }
+  };
+
+  const leave = () => {
     peerRef.current?.destroy();
     myStreamRef.current?.getTracks().forEach((t: any) => t.stop());
     setJoined(false); setPeers([]); setRole("none");
+    setMyRaised(false); setRaisedHands({});
   };
 
   const toggleMute = () => {
@@ -87,20 +98,16 @@ export default function Home() {
       setMuted(!muted);
     }
   };
+
   const toggleCam = () => {
     if (myStreamRef.current) {
       myStreamRef.current.getVideoTracks().forEach((tr: any) => tr.enabled = camOff);
       setCamOff(!camOff);
     }
   };
+
   if (!joined) {
-    const toggleMute = () => {
-    if (myStreamRef.current) {
-      myStreamRef.current.getAudioTracks().forEach((tr: any) => tr.enabled = muted);
-      setMuted(!muted);
-    }
-  };
-  return (
+    return (
       <div style={{ background: "black", color: "white", minHeight: "100vh", padding: 20, textAlign: "center" }}>
         <h1 style={{ color: "gold", fontSize: 34 }}>👑 ROYAL TUTORIAL</h1>
         <p>Live Classes - 15 Rooms</p>
@@ -124,14 +131,17 @@ export default function Home() {
       </div>
     );
   }
+
   const teacherPeer = peers.find((p: any) => p.id.includes("teacher"));
   const studentPeers = peers.filter((p: any) => !p.id.includes("teacher"));
+
   return (
     <div style={{ background: "black", color: "white", minHeight: "100vh", padding: 10 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h2 style={{ color: "gold", margin: 0 }}>👑 ROYAL - Room {room}</h2>
         <button onClick={toggleMute} style={{ background: muted ? "red" : "#333", color: "white", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer" }}>{muted ? "Unmute 🎙️" : "Mute 🔇"}</button>
-<button onClick={toggleCam} style={{ background: camOff ? "red" : "#333", color: "white", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer" }}>{camOff ? "Camera On 📷" : "Camera Off 🚫"}</button>         <button onClick={leave} style={{ background: "red", color: "white", padding: "8px 14px", borderRadius: 8 }}>Leave</button>
+        <button onClick={toggleCam} style={{ background: camOff ? "red" : "#333", color: "white", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer" }}>{camOff ? "Camera On 📷" : "Camera Off 🚫"}</button>
+        <button onClick={leave} style={{ background: "red", color: "white", padding: "8px 14px", borderRadius: 8 }}>Leave</button>
       </div>
       <div style={{ display: "flex", gap: 10, marginTop: 10, height: "calc(100vh - 70px)" }}>
         <div style={{ flex: 2, background: "#111", borderRadius: 12, border: "2px solid gold", overflow: "hidden", position: "relative" }}>
@@ -146,49 +156,4 @@ export default function Home() {
             <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 160, position: "relative" }}>
               <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name}</p>
               <video ref={myVideoRef} autoPlay muted playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-            </div>
-          )}
-          {
-      {joined && (
-        <>
-          <div style={{ position: "fixed", bottom: 20, right: 20, zIndex: 9999, display: "flex", gap: 10, alignItems: "center" }}>
-            <button onClick={toggleRaise} style={{ padding: "12px 18px", borderRadius: 999, background: myRaised ? "#facc15" : "white", color: "black", border: "2px solid #000", fontWeight: "bold", fontSize: 16, cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>{myRaised ? "✋ Lower Hand" : "✋ Raise Hand"}</button>
-          </div>
-          {Object.keys(raisedHands).filter((k:any)=>raisedHands[k]).length > 0 && (
-            <div style={{ position: "fixed", top: 10, left: "50%", transform: "translateX(-50%)", zIndex: 9999, background: "#facc15", color: "black", padding: "10px 18px", borderRadius: 999, fontWeight: "bold", boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>
-              ✋ Hands Raised: {Object.keys(raisedHands).filter((k:any)=>raisedHands[k]).join(", ")}
-            </div>
-          )}
-        </>
-      )}
-{studentPeers.map((p: any) => (
-            <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 160, position: "relative" }}>
-              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{p.name}</p>
-              <PeerVideoSmall stream={p.stream} />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-function PeerVideoFull({ stream }: any) {
-  const ref = useRef<any>(null);
-  useEffect(() => { if (ref.current) { ref.current.srcObject = stream; ref.current.play().catch(()=>{}); } }, [stream]);
-  return (
-  <div style={{ position: "relative", width: "100%", height: "100%" }}>
-    <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-    <button onClick={(e) => { e.stopPropagation(); const el = (e.target as any).parentElement; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); }} style={{ position: "absolute", top: 5, right: 5, zIndex: 5, background: "black", color: "white", border: "none", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>⛶</button>
-  </div>
-);
-}
-function PeerVideoSmall({ stream }: any) {
-  const ref = useRef<any>(null);
-  useEffect(() => { if (ref.current) { ref.current.srcObject = stream; ref.current.play().catch(()=>{}); } }, [stream]);
-  return (
-  <div style={{ position: "relative", width: "100%", height: "100%" }}>
-    <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-    <button onClick={(e) => { e.stopPropagation(); const el = (e.target as any).parentElement; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); }} style={{ position: "absolute", top: 5, right: 5, zIndex: 5, background: "black", color: "white", border: "none", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>⛶</button>
-  </div>
-);
-}
+            </div> 
