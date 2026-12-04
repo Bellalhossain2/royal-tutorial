@@ -160,7 +160,6 @@ export default function Home() {
     connectionsRef.current.forEach((conn: any) => {
       try { conn.send({ type: "mute-all" }); } catch (e) {}
     });
-    alert("All students muted");
   }; 
   
   const toggleCam = () => {
