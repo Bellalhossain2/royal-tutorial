@@ -61,7 +61,7 @@ export default function Home() {
               setRaisedHands((prev: any) => ({ ...prev, [data.name]: data.raised }));
             }
               if (data?.type === "mute-all") {
-  setMicOn(true);
+  setMuted(true);
   myStreamRef.current?.getAudioTracks().forEach((t: any) => (t.enabled = false));
               }
           });
