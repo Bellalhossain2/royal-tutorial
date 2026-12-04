@@ -155,7 +155,13 @@ export default function Home() {
       setMuted(!muted);
     }
   };
-
+    const muteAll = () => {
+    connectionsRef.current.forEach((conn: any) => {
+      try { conn.send({ type: "mute-all" }); } catch (e) {}
+    });
+    alert("All students muted");
+  }; 
+  
   const toggleCam = () => {
     if (myStreamRef.current) {
       myStreamRef.current.getVideoTracks().forEach((tr: any) => tr.enabled = camOff);
