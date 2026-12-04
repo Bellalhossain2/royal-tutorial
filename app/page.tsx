@@ -86,6 +86,7 @@ export default function Home() {
 
       // Data connection (for raise hand + names)
       peer.on("connection", (conn: any) => {
+          connectionsRef.current.push(conn); 
         conn.on("open", () => {
           conn.on("data", (data: any) => {
             if (data?.type === "join") {
