@@ -64,6 +64,10 @@ export default function Home() {
   setMuted(true);
   myStreamRef.current?.getAudioTracks().forEach((t: any) => (t.enabled = false));
               }
+            if (data?.type === "unmute-all") {
+  setMuted(false);
+  myStreamRef.current?.getAudioTracks().forEach((t: any) => { t.enabled = true; });
+} 
           });
           // Student calls teacher with video
           const call: any = peer.call("royal-room-" + room + "-teacher", stream);
