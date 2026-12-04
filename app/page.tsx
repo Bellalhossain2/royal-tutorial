@@ -164,7 +164,7 @@ export default function Home() {
                 <button onClick={toggleRaise} style={{ padding: "12px 18px", borderRadius: 999, background: myRaised ? "#facc15" : "white", color: "black", border: "2px solid #000", fontWeight: "bold", fontSize: 16, cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>{myRaised ? "✋ Lower Hand" : "✋ Raise Hand"}</button>
               </div>
               {Object.keys(raisedHands).filter((k: any) => raisedHands[k]).length > 0 && (
-                <div style={{ position: "fixed", top: 10, left: "50%", transform: "translateX(-50%)", zIndex: 9999, background: "#facc15", color: "black", padding: "10px 18px", borderRadius: 999, fontWeight: "bold", boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>
+                <div style={{ position: "fixed", top: 60, left: "50%", transform: "translateX(-50%)", zIndex: 9999, background: "#facc15", color: "black", padding: "10px 18px", borderRadius: 999, fontWeight: "bold", boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>
                   ✋ Hands Raised: {Object.keys(raisedHands).filter((k: any) => raisedHands[k]).join(", ")}
                 </div>
               )}
@@ -172,8 +172,7 @@ export default function Home() {
           )}
           {studentPeers.map((p: any) => (
             <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 160, position: "relative" }}>
-              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{p.name}</p>
-              <PeerVideoSmall stream={p.stream} />
+              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{raisedHands[p.name] ? "✋ " : ""}{p.name}</p>               <PeerVideoSmall stream={p.stream} />
             </div>
           ))}
         </div>
