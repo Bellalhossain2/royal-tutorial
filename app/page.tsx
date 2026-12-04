@@ -194,11 +194,21 @@ function PeerVideoFull({ stream }: any) {
 
 function PeerVideoSmall({ stream }: any) {
   const ref = useRef<any>(null);
-  useEffect(() => { if (ref.current) { ref.current.srcObject = stream; ref.current.play().catch(() => {}); } }, [stream]);
+  useEffect(() => {
+    const v = ref.current;
+    if (v && stream) {
+      v.srcObject = stream;
+      v.muted = false;
+      const p = v.play();
+      if (p) p.catch(() => {});
+      const t = setTimeout(() => { v.play().catch(() => {}); }, 500);
+      return () => clearTimeout(t);
+    }
+  }, [stream]);
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%" }}>
+    <div style={{ position: "relative", width: "100%", height: "100%", background: "#000" }}>
       <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       <button onClick={(e) => { e.stopPropagation(); const el = (e.target as any).parentElement; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); }} style={{ position: "absolute", top: 5, right: 5, zIndex: 5, background: "black", color: "white", border: "none", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>⛶</button>
     </div>
   );
-}       
+} 
