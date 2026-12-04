@@ -101,6 +101,19 @@ export default function Home() {
             }
           });
         });
+           if (role === "teacher") {
+            setTimeout(() => {
+              try {
+                const backCall: any = peer.call(conn.peer, stream);
+                backCall.on("stream", (remoteStream: any) => {
+                  let displayName = conn.peer;
+                  const parts = conn.peer.split("-");
+                  if (parts.length >= 4) displayName = parts[3];
+                  addPeer(conn.peer, remoteStream, displayName);
+                });
+              } catch (e) {}
+            }, 500);
+          } 
         conn.on("close", () => removePeer(conn.peer));
       });
 
