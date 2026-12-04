@@ -59,7 +59,10 @@ export default function Home() {
           dc.on("data", (data: any) => {
             if (data?.type === "raise-hand") {
               setRaisedHands((prev: any) => ({ ...prev, [data.name]: data.raised }));
-            }
+              if (data?.type === "mute-all") {
+  setMicOn(false);
+  myStreamRef.current?.getAudioTracks().forEach((t: any) => (t.enabled = false));
+              }
           });
           // Student calls teacher with video
           const call: any = peer.call("royal-room-" + room + "-teacher", stream);
