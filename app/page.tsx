@@ -16,6 +16,7 @@ export default function Home() {
   const myVideoRef = useRef<any>(null);
   const myStreamRef = useRef<any>(null);
   const peerRef = useRef<any>(null);
+  const connectionsRef = useRef<any[]>([]); 
   const dataConnRef = useRef<any>(null);
 
   const cleanName = (n: string) => n.replace(/[^a-zA-Z0-9]/g, "") || "User";
