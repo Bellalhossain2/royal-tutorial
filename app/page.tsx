@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Peer from "peerjs";
+import { teacherOnline, teacherOffline, studentJoin, studentLeave, listenRooms } from "../lib/firebase"; 
 
 export default function Home() {
   const [role, setRole] = useState<string>("none");
@@ -12,7 +13,14 @@ export default function Home() {
   const [camOff, setCamOff] = useState(false);
   const [myRaised, setMyRaised] = useState(false);
   const [raisedHands, setRaisedHands] = useState<any>({});
+  const [firebaseRooms, setFirebaseRooms] = useState<any>({});
 
+useEffect(() => {
+  const unsub = listenRooms((rooms: any) => {
+    setFirebaseRooms(rooms);
+  });
+  return () => unsub();
+}, []); 
   const myVideoRef = useRef<any>(null);
   const myStreamRef = useRef<any>(null);
   const peerRef = useRef<any>(null);
