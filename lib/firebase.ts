@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getDatabase, ref, set, remove, onValue } from "firebase/database";
+import { getDatabase, ref, set,update, remove, onValue } from "firebase/database";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAXfVWC-wI-2tuVGfChHFjs8vRQte3Qb9c",
