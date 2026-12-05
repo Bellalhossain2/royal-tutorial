@@ -46,7 +46,7 @@ export function studentLeave(roomId: string, studentId: string) {
 
 // Listen LIVE - all phones get update instantly
 export function listenRooms(callback: (rooms: any) => void) {
-  return onValue(ref(db, `rooms`), (snapshot) => {
+  return onValue(ref(db, `rooms`), (snapshot:any) => {
     callback(snapshot.val() || {});
   });
 } 
