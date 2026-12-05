@@ -164,13 +164,20 @@ useEffect(() => {
     }
   };
 
-  const leave = () => {
-    peerRef.current?.destroy();
-    myStreamRef.current?.getTracks().forEach((t: any) => t.stop());
-    setJoined(false); setPeers([]); setRole("none");
-    setMyRaised(false); setRaisedHands({});
-  };
-
+ const leave = async () => {
+  try {
+    if (role === "teacher") {
+      await teacherOffline(room);
+    } else if (role === "student") {
+      const safeId = name.replace(/[^a-zA-Z0-9_-]/g, "_");
+      await studentLeave(room, safeId);
+    }
+  } catch (e) {}
+  peerRef.current?.destroy();
+  myStreamRef.current?.getTracks().forEach((t: any) => t.stop());
+  setJoined(false); setPeers([]); setRole("none");
+  setMyRaised(false); setRaisedHands({});
+}; 
   const toggleMute = () => {
     if (myStreamRef.current) {
       myStreamRef.current.getAudioTracks().forEach((tr: any) => tr.enabled = muted);
