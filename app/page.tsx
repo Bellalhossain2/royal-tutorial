@@ -58,6 +58,11 @@ useEffect(() => {
 
       peer.on("open", () => {
         setJoined(true);
+          if (role === "teacher") {
+    teacherOnline(room, name);
+  } else {
+    studentJoin(room, safeName, name);
+  } 
         if (role === "student") {
           const dc: any = peer.connect("royal-room-" + room + "-teacher");
           dc.on("open", () => {
