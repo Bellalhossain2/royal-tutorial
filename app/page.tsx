@@ -2,7 +2,21 @@
 import { useEffect, useRef, useState } from "react";
 import Peer from "peerjs";
 import { teacherOnline, teacherOffline, studentJoin, studentLeave, listenRooms } from "../lib/firebase"; 
+function formatTime(t?: number | null) {
+  if (!t) return "-";
+  return new Date(t).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
 
+function formatDuration(start?: number | null, end?: number | null) {
+  if (!start || !end) return "";
+  const mins = Math.round((end - start) / 60000);
+  return `${mins} min`;
+}
 export default function Home() {
   const [role, setRole] = useState<string>("none");
   const [name, setName] = useState<string>("");
@@ -230,7 +244,15 @@ const toggleMuteAll = () => {
         <h2 style={{ margin: 0 }}>Royal Class - Room {room} ({role})</h2>
         <button onClick={leave} style={{ background: "#ef4444", color: "white", border: "none", padding: "8px 16px", borderRadius: 8, cursor: "pointer" }}>Leave</button>
       </div>
-
+{firebaseRooms[room]?.teacher && (
+  <div style={{ background: "#222", padding: "10px 14px", borderRadius: 10, marginTop: 12, fontSize: 14 }}>
+    <div>Started: {formatTime(firebaseRooms[room]?.teacher?.startedAt)}</div>
+    <div>Ended: {firebaseRooms[room]?.teacher?.online ? "In progress..." : formatTime(firebaseRooms[room]?.teacher?.endedAt)}</div>
+    {!firebaseRooms[room]?.teacher?.online && firebaseRooms[room]?.teacher?.startedAt && firebaseRooms[room]?.teacher?.endedAt && (
+      <div>Duration: {formatDuration(firebaseRooms[room]?.teacher?.startedAt, firebaseRooms[room]?.teacher?.endedAt)}</div>
+    )}
+  </div>
+)} 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 12 }}>
         <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 220, position: "relative" }}>
           <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
