@@ -21,17 +21,18 @@ export function teacherOnline(roomId: string, teacherName: string) {
   return set(ref(db, `rooms/${roomId}/teacher`), {
     name: teacherName,
     online: true,
+    startedAt: Date.now(),
+    endedAt: null,
   });
-}
-
+} 
 // Teacher goes OFF
 export function teacherOffline(roomId: string) {
-  return set(ref(db, `rooms/${roomId}/teacher`), {
+  return update(ref(db, `rooms/${roomId}/teacher`), {
     name: "",
     online: false,
+    endedAt: Date.now(),
   });
-}
-
+} 
 // Student joins
 export function studentJoin(roomId: string, studentId: string, studentName: string) {
   return set(ref(db, `rooms/${roomId}/students/${studentId}`), {
