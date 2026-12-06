@@ -30,9 +30,9 @@ export default function Home() {
   const [myRaised, setMyRaised] = useState(false);
   const [raisedHands, setRaisedHands] = useState<any>({});
   const [firebaseRooms, setFirebaseRooms] = useState<any>({});
-    const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
+  const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []); 
   
