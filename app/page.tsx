@@ -14,9 +14,11 @@ function formatTime(t?: number | null) {
 
 function formatDuration(start?: number | null, end?: number | null) {
   if (!start || !end) return "";
-  const mins = Math.round((end - start) / 60000);
-  return `${mins} min`;
-}
+  const totalSec = Math.floor((end - start) / 1000);
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${mins} min ${secs} sec`;
+} 
 export default function Home() {
   const [role, setRole] = useState<string>("none");
   const [name, setName] = useState<string>("");
@@ -28,7 +30,12 @@ export default function Home() {
   const [myRaised, setMyRaised] = useState(false);
   const [raisedHands, setRaisedHands] = useState<any>({});
   const [firebaseRooms, setFirebaseRooms] = useState<any>({});
-
+    const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []); 
+  
 useEffect(() => {
   const unsub = listenRooms((rooms: any) => {
     setFirebaseRooms(rooms);
@@ -247,9 +254,13 @@ const toggleMuteAll = () => {
 {firebaseRooms[room]?.teacher && (
   <div style={{ background: "#222", padding: "10px 14px", borderRadius: 10, marginTop: 12, fontSize: 14 }}>
     <div>Started: {formatTime(firebaseRooms[room]?.teacher?.startedAt)}</div>
-    <div>Ended: {firebaseRooms[room]?.teacher?.online ? "In progress..." : formatTime(firebaseRooms[room]?.teacher?.endedAt)}</div>
-    {!firebaseRooms[room]?.teacher?.online && firebaseRooms[room]?.teacher?.startedAt && firebaseRooms[room]?.teacher?.endedAt && (
-      <div>Duration: {formatDuration(firebaseRooms[room]?.teacher?.startedAt, firebaseRooms[room]?.teacher?.endedAt)}</div>
+    {firebaseRooms[room]?.teacher?.online ? (
+      <div>Elapsed: {formatDuration(firebaseRooms[room]?.teacher?.startedAt, now)}</div>
+    ) : (
+      <>
+        <div>Ended: {formatTime(firebaseRooms[room]?.teacher?.endedAt)}</div>
+        <div>Duration: {formatDuration(firebaseRooms[room]?.teacher?.startedAt, firebaseRooms[room]?.teacher?.endedAt)}</div>
+      </>
     )}
   </div>
 )} 
