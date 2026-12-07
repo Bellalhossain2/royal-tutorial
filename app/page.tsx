@@ -222,6 +222,16 @@ const toggleMuteAll = () => {
     }
   };
 
+  const toggleProjector = async () => {
+  try {
+    await document.documentElement.requestFullscreen();
+  } catch (e) {}
+  try {
+    // @ts-ignore
+    await navigator.wakeLock.request("screen");
+  } catch (e) {}
+}; 
+  
   if (!joined) {
     return (
       <div style={{ minHeight: "100vh", background: "#111", color: "white", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
@@ -284,7 +294,10 @@ const toggleMuteAll = () => {
         <button onClick={toggleCam} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: camOff ? "#ef4444" : "#333", color: "white", cursor: "pointer" }}>{camOff ? "Camera On" : "Camera Off"}</button>
         <button onClick={toggleRaise} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: myRaised ? "#facc15" : "#333", color: myRaised ? "black" : "white", fontWeight: "bold", cursor: "pointer" }}>{myRaised ? "✋ Lower Hand" : "✋ Raise Hand"}</button>
         {role === "teacher" && (<button onClick={toggleMuteAll} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#ef4444", color: "white", cursor: "pointer" }}>{allMuted ? "🔈 Unmute All" : "🔇 Mute All"}</button>)}       </div>
-
+      <button onClick={toggleProjector} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#2563eb", color: "white", cursor: "pointer" }}>
+  📽️ Projector Mode
+</button> 
+      
       <div style={{ marginTop: 20 }}>
         <h3>Students ({studentPeers.length})</h3>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12 }}>
