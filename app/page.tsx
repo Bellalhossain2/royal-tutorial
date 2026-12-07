@@ -282,7 +282,7 @@ const toggleMuteAll = () => {
         </div>
 
         {role === "student" && teacherPeer && (
-          <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 420, position: "relative" }}>
+          <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 420:120, position: "relative" }}>
             <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>Teacher</p>
             <PeerVideoFull stream={teacherPeer.stream} />
           </div>
