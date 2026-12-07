@@ -275,14 +275,14 @@ const toggleMuteAll = () => {
     )}
   </div>
 )} 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 12, marginTop: 12 }}>
-        <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: role === "teacher"? 420:120, position: "relative" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 12, marginTop: 12 }}>
+        <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: role === "teacher"? 600:180, position: "relative" }}>
           <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
           <video ref={myVideoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         </div>
 
         {role === "student" && teacherPeer && (
-          <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 420, position: "relative" }}>
+          <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative" }}>
             <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>Teacher</p>
             <PeerVideoFull stream={teacherPeer.stream} />
           </div>
