@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Peer from "peerjs";
-import { teacherOnline, teacherOffline, studentJoin, studentLeave, listenRooms } from "../lib/firebase"; 
+import { teacherOnline, teacherOffline, studentJoin, studentLeave, listenRooms } from "../lib/firebase";
 function formatTime(t?: number | null) {
   if (!t) return "-";
   return new Date(t).toLocaleString("en-US", {
@@ -18,7 +18,7 @@ function formatDuration(start?: number | null, end?: number | null) {
   const mins = Math.floor(totalSec / 60);
   const secs = totalSec % 60;
   return `${mins} min ${secs} sec`;
-} 
+}
 export default function Home() {
   const [role, setRole] = useState<string>("none");
   const [name, setName] = useState<string>("");
@@ -35,23 +35,22 @@ export default function Home() {
     setNow(Date.now());
   const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
-  }, []); 
-  
+  }, []);
+
 useEffect(() => {
   const unsub = listenRooms((rooms: any) => {
     setFirebaseRooms(rooms);
   });
   return () => unsub();
-}, []); 
+}, []);
   const myVideoRef = useRef<any>(null);
   const myStreamRef = useRef<any>(null);
   const peerRef = useRef<any>(null);
-  const connectionsRef = useRef<any[]>([]); 
+  const connectionsRef = useRef<any[]>([]);
   const dataConnRef = useRef<any>(null);
 
   const cleanName = (n: string) => n.replace(/[^a-zA-Z0-9]/g, "") || "User";
 
-  // FIXED: updates black tile with real video when call arrives later
   const addPeer = (id: string, stream: any, peerName: string) => {
     setPeers((prev: any[]) => {
       const existing = prev.find((p: any) => p.id === id);
@@ -84,7 +83,7 @@ useEffect(() => {
     teacherOnline(room, name);
   } else {
     studentJoin(room, safeName, name);
-  } 
+  }
         if (role === "student") {
           const dc: any = peer.connect("royal-room-" + room + "-teacher");
           dc.on("open", () => {
@@ -102,9 +101,8 @@ useEffect(() => {
             if (data?.type === "unmute-all") {
   setMuted(false);
   myStreamRef.current?.getAudioTracks().forEach((t: any) => { t.enabled = true; });
-} 
+}
           });
-          // Student calls teacher with video
           const call: any = peer.call("royal-room-" + room + "-teacher", stream);
           call.on("stream", (remoteStream: any) => {
             addPeer("royal-room-" + room + "-teacher", remoteStream, "Teacher");
@@ -113,12 +111,10 @@ useEffect(() => {
         }
       });
 
-      // Someone calls me (teacher gets student call, student gets teacher call)
       peer.on("call", (call: any) => {
         call.answer(stream);
         call.on("stream", (remoteStream: any) => {
           const peerName = call.peer.includes("teacher") ? "Teacher" : call.peer;
-          // Try to get clean name from peer id: royal-room-1-Tt-1234 -> Tt
           let displayName = peerName;
           const parts = call.peer.split("-");
           if (parts.length >= 4) displayName = parts[3];
@@ -127,14 +123,11 @@ useEffect(() => {
         call.on("close", () => removePeer(call.peer));
       });
 
-      // Data connection (for raise hand + names)
       peer.on("connection", (conn: any) => {
-          connectionsRef.current.push(conn); 
+          connectionsRef.current.push(conn);
         conn.on("open", () => {
           conn.on("data", (data: any) => {
             if (data?.type === "join") {
-              // Add peer entry so name shows even before video arrives
-              // addPeer with null stream will be updated later by call
               setPeers((prev: any[]) => {
                 if (prev.find((p: any) => p.id === conn.peer)) return prev;
                 return [...prev, { id: conn.peer, name: data.name, stream: null }];
@@ -142,7 +135,6 @@ useEffect(() => {
             }
             if (data?.type === "raise-hand") {
               setRaisedHands((prev: any) => ({ ...prev, [data.name]: data.raised }));
-              // Forward to other students if I am teacher? Keep simple: teacher only
             }
           });
         });
@@ -158,7 +150,7 @@ useEffect(() => {
                 });
               } catch (e) {}
             }, 500);
-          } 
+          }
         conn.on("close", () => removePeer(conn.peer));
       });
 
@@ -186,7 +178,7 @@ useEffect(() => {
     }
   };
 
- const leave = async () => {
+const leave = async () => {
   try {
     if (role === "teacher") {
       await teacherOffline(room);
@@ -199,7 +191,7 @@ useEffect(() => {
   myStreamRef.current?.getTracks().forEach((t: any) => t.stop());
   setJoined(false); setPeers([]); setRole("none");
   setMyRaised(false); setRaisedHands({});
-}; 
+};
   const toggleMute = () => {
     if (myStreamRef.current) {
       myStreamRef.current.getAudioTracks().forEach((tr: any) => tr.enabled = muted);
@@ -214,7 +206,7 @@ const toggleMuteAll = () => {
   connectionsRef.current.forEach((conn: any) => {
     try { conn.send({ type: next ? "mute-all" : "unmute-all" }); } catch (e) {}
   });
-};   
+};  
   const toggleCam = () => {
     if (myStreamRef.current) {
       myStreamRef.current.getVideoTracks().forEach((tr: any) => tr.enabled = camOff);
@@ -230,8 +222,8 @@ const toggleMuteAll = () => {
     // @ts-ignore
     await navigator.wakeLock.request("screen");
   } catch (e) {}
-}; 
-  
+};
+
   if (!joined) {
     return (
       <div style={{ minHeight: "100vh", background: "#111", color: "white", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
@@ -274,19 +266,45 @@ const toggleMuteAll = () => {
       </>
     )}
   </div>
-)} 
-      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 12, marginTop: 12 }}>
-        <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: role === "teacher"? 600:180, position: "relative" }}>
-          <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
-          <video ref={myVideoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+)}
+      <div style={{ display: "flex", gap: 12, marginTop: 12, alignItems: "flex-start" }}>
+        <div style={{ flex: 2 }}>
+          {role === "teacher" ? (
+            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative" }}>
+              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
+              <video ref={myVideoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            </div>
+          ) : teacherPeer ? (
+            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative" }}>
+              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>Teacher</p>
+              <PeerVideoFull stream={teacherPeer.stream} />
+            </div>
+          ) : (
+            <div style={{ background: "#222", borderRadius: 10, height: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>Waiting for Teacher...</div>
+          )}
+          <video ref={role === "student" ? myVideoRef : undefined} autoPlay playsInline muted style={{ display: "none" }} />
         </div>
 
-        {role === "student" && teacherPeer && (
-          <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative" }}>
-            <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>Teacher</p>
-            <PeerVideoFull stream={teacherPeer.stream} />
-          </div>
-        )}
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
+          {role === "student" && (
+            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative" }}>
+              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
+              <video ref={myVideoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            </div>
+          )}
+          {role === "teacher" && (
+            <>
+              <p style={{ margin: 0, fontWeight: "bold" }}>Students ({studentPeers.length})</p>
+              {studentPeers.map((p: any) => (
+                <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative" }}>
+                  <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{raisedHands[p.name] ? "✋ " : ""}{p.name}</p>
+                  <PeerVideoSmall stream={p.stream} />
+                </div>
+              ))}
+              {studentPeers.length === 0 && <div style={{ background: "#222", borderRadius: 10, height: 180, display: "flex", alignItems: "center", justifyContent: "center" }}>No students yet</div>}
+            </>
+          )}
+        </div>
       </div>
 
       <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 16, flexWrap: "wrap" }}>
@@ -296,11 +314,8 @@ const toggleMuteAll = () => {
         {role === "teacher" && (<button onClick={toggleMuteAll} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#ef4444", color: "white", cursor: "pointer" }}>{allMuted ? "🔈 Unmute All" : "🔇 Mute All"}</button>)}       </div>
       <button onClick={toggleProjector} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#2563eb", color: "white", cursor: "pointer" }}>
   📽️ Projector Mode
-</button> 
-      
-      <div style={{ marginTop: 20 }}>
-        <h3>Students ({studentPeers.length})</h3>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12 }}>
+</button>
+
           {role === "teacher" && (
             <>
               {Object.keys(raisedHands).filter((k: any) => raisedHands[k]).length > 0 && (
@@ -310,14 +325,6 @@ const toggleMuteAll = () => {
               )}
             </>
           )}
-          {studentPeers.map((p: any) => (
-            <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 160, position: "relative" }}>
-              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{raisedHands[p.name] ? "✋ " : ""}{p.name}</p>
-              <PeerVideoSmall stream={p.stream} />
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
