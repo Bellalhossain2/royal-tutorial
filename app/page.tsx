@@ -30,6 +30,11 @@ export default function Home() {
   const [myRaised, setMyRaised] = useState(false);
   const [raisedHands, setRaisedHands] = useState<any>({});
   const [firebaseRooms, setFirebaseRooms] = useState<any>({});
+  const [page, setPage] = useState(0);
+useEffect(() => {
+  const t = setInterval(() => setPage((p) => p + 1), 5000);
+  return () => clearInterval(t);
+}, []); 
   const [now, setNow] = useState(0);
   useEffect(() => {
     setNow(Date.now());
@@ -247,7 +252,10 @@ const toggleMuteAll = () => {
 
   const teacherPeer = peers.find((p: any) => p.id.includes("teacher"));
   const studentPeers = peers.filter((p: any) => !p.id.includes("teacher"));
-
+  const totalPages = Math.max(1, Math.ceil(studentPeers.length / 4));
+const safePage = page % totalPages;
+const visibleStudents = studentPeers.slice(safePage * 4, safePage * 4 + 4); 
+  
   return (
     <div style={{ minHeight: "100vh", background: "#111", color: "white", padding: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -295,12 +303,19 @@ const toggleMuteAll = () => {
           {role === "teacher" && (
             <>
               <p style={{ margin: 0, fontWeight: "bold" }}>Students ({studentPeers.length})</p>
-              {studentPeers.map((p: any) => (
+              {visibleStudents.map((p: any) => (
                 <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative" }}>
                   <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{raisedHands[p.name] ? "✋ " : ""}{p.name}</p>
                   <PeerVideoSmall stream={p.stream} />
                 </div>
               ))}
+              {studentPeers.length > 4 && (
+  <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "center" }}>
+    <button onClick={() => setPage(page - 1)} style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: "#333", color: "white", cursor: "pointer" }}>◀ Prev</button>
+    <span>{safePage + 1} / {totalPages}</span>
+    <button onClick={() => setPage(page + 1)} style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: "#333", color: "white", cursor: "pointer" }}>Next ▶</button>
+  </div>
+)} 
               {studentPeers.length === 0 && <div style={{ background: "#222", borderRadius: 10, height: 180, display: "flex", alignItems: "center", justifyContent: "center" }}>No students yet</div>}
             </>
           )}
