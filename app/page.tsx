@@ -227,8 +227,13 @@ const toggleMuteAll = () => {
     // @ts-ignore
     await navigator.wakeLock.request("screen");
   } catch (e) {}
-};
-
+};const toggleCast = async () => {
+  try { await document.documentElement.requestFullscreen(); } catch (e) {}
+  try { // @ts-ignore
+    await navigator.wakeLock.request("screen"); } catch (e) {}
+  alert("Cast TV:\nAndroid: Swipe down - Tap Cast - Select TV\n iPhone: Swipe down - Tap Screen Mirroring - Select TV\nVideo will come on TV!");
+}; 
+  
   if (!joined) {
     return (
       <div style={{ minHeight: "100vh", background: "#111", color: "white", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
