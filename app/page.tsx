@@ -335,7 +335,10 @@ const visibleStudents = studentPeers.slice(safePage * 4, safePage * 4 + 4);
       <button onClick={toggleProjector} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#2563eb", color: "white", cursor: "pointer" }}>
   📽️ Projector Mode
 </button>
-
+      <button onClick={toggleCast} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#9333ea", color: "white", cursor: "pointer", marginLeft: 10 }}>
+  📺 Cast TV
+</button> 
+      
           {role === "teacher" && (
             <>
               {Object.keys(raisedHands).filter((k: any) => raisedHands[k]).length > 0 && (
