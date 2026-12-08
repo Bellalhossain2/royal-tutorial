@@ -328,9 +328,9 @@ const visibleStudents = studentPeers.slice(safePage * 4, safePage * 4 + 4);
       </div>
 
       <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 16, flexWrap: "wrap" }}>
-        <button onClick={toggleMute} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: muted ? "#ef4444" : "#333", color: "white", cursor: "pointer" }}>{muted ? "Unmute" : "Mute"}</button>
-        <button onClick={toggleCam} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: camOff ? "#ef4444" : "#333", color: "white", cursor: "pointer" }}>{camOff ? "Camera On" : "Camera Off"}</button>
-        <button onClick={toggleRaise} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: myRaised ? "#facc15" : "#333", color: myRaised ? "black" : "white", fontWeight: "bold", cursor: "pointer" }}>{myRaised ? "✋ Lower Hand" : "✋ Raise Hand"}</button>
+        <button onClick={toggleMute} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"linear-gradient(90deg,#FFC0CB,#FF0000)", color: "white", cursor: "pointer" }}>{muted ? "Unmute" : "Mute"}</button>
+        <button onClick={toggleCam} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"linear-gradient(90deg,#9966CC,#36454F)", color: "white", cursor: "pointer" }}>{camOff ? "Camera On" : "Camera Off"}</button>
+        <button onClick={toggleRaise} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"linear-gradient(90deg,#AA4157,#000080)", color: "white", fontWeight: "bold", cursor: "pointer" }}>{myRaised ? "✋ Lower Hand" : "✋ Raise Hand"}</button>
         {role === "teacher" && (<button onClick={toggleMuteAll} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#ef4444", color: "white", cursor: "pointer" }}>{allMuted ? "🔈 Unmute All" : "🔇 Mute All"}</button>)}       </div>
       <button onClick={toggleProjector} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#2563eb", color: "white", cursor: "pointer" }}>
   📽️ Projector Mode
