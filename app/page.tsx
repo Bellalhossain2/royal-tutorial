@@ -237,7 +237,7 @@ const toggleMuteAll = () => {
   if (!joined) {
     return (
       <div style={{ minHeight: "100vh", background: "#111", color: "white", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-        <div style={{ width: "100%", maxWidth: 400, background: "#1e1e1e", padding: 24, borderRadius: 16 }}>
+        <div style={{ width: "100%", maxWidth: 400, background: "#1e1e1e", padding: 24, borderRadius: 16, boxShadow:"0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0  11px #000080"}}>
           <h1 style={{ textAlign: "center", margin: "0 0 20px" }}>Royal Class</h1>
           <label>Name</label>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" style={{ width: "100%", padding: 12, margin: "6px 0 14px", borderRadius: 8, border: "none", boxSizing: "border-box" }} />
