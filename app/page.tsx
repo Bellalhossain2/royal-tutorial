@@ -167,16 +167,22 @@ export default function Home() {
   }, [joined]);
 
   const toggleRaise = () => {
-    const next = !myRaised;
-    setMyRaised(next);
-    if (role === "student" && dataConnRef.current) {
-      try { dataConnRef.current.send({ type: "raise-hand", name: name || "Student", raised: next }); } catch (e) {}
-    }
-    if (role === "teacher") {
-      setRaisedHands((prev: any) => ({ ...prev, [name || "Teacher"]: next }));
-    }
-  };
-
+  const next = !myRaised;
+  setMyRaised(next);
+  if (role === "student") {
+    let count = 0;
+    const sendHand = setInterval(() => {
+      count++;
+      if (dataConnRef.current) {
+        try { dataConnRef.current.send({ type: "raise-hand", name: cleanName(name || "Student"), raised: next }); } catch (e) {}
+      }
+      if (count >= 6) clearInterval(sendHand);
+    }, 500);
+  }
+  if (role === "teacher") {
+    setRaisedHands((prev: any) => ({ ...prev, [name || "Teacher"]: next }));
+  }
+}; 
   const leave = async () => {
     try {
       if (role === "teacher") {
