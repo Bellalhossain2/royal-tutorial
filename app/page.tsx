@@ -34,7 +34,7 @@ export default function Home() {
 useEffect(() => {
   const t = setInterval(() => setPage((p) => p + 1), 5000);
   return () => clearInterval(t);
-}, []); 
+}, []);
   const [now, setNow] = useState(0);
   useEffect(() => {
     setNow(Date.now());
@@ -211,7 +211,7 @@ const toggleMuteAll = () => {
   connectionsRef.current.forEach((conn: any) => {
     try { conn.send({ type: next ? "mute-all" : "unmute-all" }); } catch (e) {}
   });
-};  
+};
   const toggleCam = () => {
     if (myStreamRef.current) {
       myStreamRef.current.getVideoTracks().forEach((tr: any) => tr.enabled = camOff);
@@ -232,12 +232,12 @@ const toggleMuteAll = () => {
   try { // @ts-ignore
     await navigator.wakeLock.request("screen"); } catch (e) {}
   alert("Cast TV:\nAndroid: Swipe down - Tap Cast - Select TV\n iPhone: Swipe down - Tap Screen Mirroring - Select TV\nVideo will come on TV!");
-}; 
-  
+};
+
   if (!joined) {
     return (
       <div style={{ minHeight: "100vh", background: "#111", color: "white", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-        <div style={{ width: "100%", maxWidth: 400, background: "#1e1e1e", padding: 24, borderRadius: 16, boxShadow:"0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0  11px #000080"}}>
+        <div style={{ width: "100%", maxWidth: 400, background: "#1e1e1e", padding: 24, borderRadius: 16, boxShadow:"0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080"}}>
           <h1 style={{ textAlign: "center", margin: "0 0 20px" }}>Royal Class</h1>
           <label>Name</label>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" style={{ width: "100%", padding: 12, margin: "6px 0 14px", borderRadius: 8, border: "none", boxSizing: "border-box" }} />
@@ -259,8 +259,8 @@ const toggleMuteAll = () => {
   const studentPeers = peers.filter((p: any) => !p.id.includes("teacher"));
   const totalPages = Math.max(1, Math.ceil(studentPeers.length / 4));
 const safePage = page % totalPages;
-const visibleStudents = studentPeers.slice(safePage * 4, safePage * 4 + 4); 
-  
+const visibleStudents = studentPeers.slice(safePage * 4, safePage * 4 + 4);
+
   return (
     <div style={{ minHeight: "100vh", background: "#111", color: "white", padding: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -283,40 +283,40 @@ const visibleStudents = studentPeers.slice(safePage * 4, safePage * 4 + 4);
       <div style={{ display: "flex", gap: 12, marginTop: 12, alignItems: "flex-start" }}>
         <div style={{ flex: 2 }}>
           {role === "teacher" ? (
-            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative",boxShadow: "inset 0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080"}}>
-              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
+            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative", boxShadow: "0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080" }}>
+              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 6, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
               <video ref={myVideoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              <div style={{ position: "absolute",inset: 0,borderRadius: 10, boxShadow: "inset 0 0 0 3px #FFC0CB,inset 0 0 0 7px #9966CC,inset 0 0 0 11px #000080",pointerEvents:"none"}}/>
-              </div>
+              <div style={{ position: "absolute", inset: 0, borderRadius: 10, boxShadow: "inset 0 0 0 3px #FFC0CB, inset 0 0 0 7px #9966CC, inset 0 0 0 11px #000080", pointerEvents: "none", zIndex: 4 }} />
+              <button onClick={(e) => { e.stopPropagation(); const el = (e.target as any).parentElement; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); }} style={{ position: "absolute", top: 5, right: 5, zIndex: 5, background: "black", color: "white", border: "none", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>⛶</button>
+            </div>
           ) : teacherPeer ? (
-            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative",boxShadow: "inset 0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080"}}>
-              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>Teacher</p>
+            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative", boxShadow: "0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080" }}>
+              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 6, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>Teacher</p>
               <PeerVideoFull stream={teacherPeer.stream} />
-               <div style={{ position: "absolute",inset: 0,borderRadius: 10, boxShadow: "inset 0 0 0 3px #FFC0CB,inset 0 0 0 7px #9966CC,inset 0 0 0 11px #000080",pointerEvents:"none"}}/>
-                 </div>
+            </div>
           ) : (
-            <div style={{ background: "#222", borderRadius: 10, height: 600, display: "flex", alignItems: "center", justifyContent: "center",boxShadow: "inset 0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11PX #000080"}}>Waiting for Teacher...</div>
+            <div style={{ background: "#222", borderRadius: 10, height: 600, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080" }}>Waiting for Teacher...</div>
           )}
           <video ref={role === "student" ? myVideoRef : undefined} autoPlay playsInline muted style={{ display: "none" }} />
         </div>
 
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
           {role === "student" && (
-            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative",boxShadow: "inset 0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080,inset 0 0 0 3px #FFC0CB, inset 0 0 0 7px #9966CC,inset 0 0 0 11px #000080"}}>
-              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
+            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative", boxShadow: "0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080" }}>
+              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 6, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
               <video ref={myVideoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-               <div style={{ position: "absolute",inset: 0,borderRadius: 10, boxShadow: "inset 0 0 0 3px #FFC0CB,inset 0 0 0 7px #9966CC,inset 0 0 0 11px #000080",pointerEvents:"none"}}/>
-               </div>
+              <div style={{ position: "absolute", inset: 0, borderRadius: 10, boxShadow: "inset 0 0 0 3px #FFC0CB, inset 0 0 0 7px #9966CC, inset 0 0 0 11px #000080", pointerEvents: "none", zIndex: 4 }} />
+              <button onClick={(e) => { e.stopPropagation(); const el = (e.target as any).parentElement; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); }} style={{ position: "absolute", top: 5, right: 5, zIndex: 5, background: "black", color: "white", border: "none", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>⛶</button>
+            </div>
           )}
           {role === "teacher" && (
             <>
               <p style={{ margin: 0, fontWeight: "bold" }}>Students ({studentPeers.length})</p>
               {visibleStudents.map((p: any) => (
-                <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative",boxShadow: "inset 0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080"}}>
-                  <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{raisedHands[p.name] ? "✋ " : ""}{p.name}</p>
+                <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative", boxShadow: "0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080" }}>
+                  <p style={{ position: "absolute", top: 5, left: 8, zIndex: 6, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{raisedHands[p.name] ? "✋ " : ""}{p.name}</p>
                   <PeerVideoSmall stream={p.stream} />
-                   <div style={{ position: "absolute",inset: 0,borderRadius: 10, boxShadow: "inset 0 0 0 3px #FFC0CB,inset 0 0 0 7px #9966CC,inset 0 0 0 11px #000080",pointerEvents:"none"}}/>
-                     </div>
+                </div>
               ))}
               {studentPeers.length > 4 && (
   <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "center" }}>
@@ -324,7 +324,7 @@ const visibleStudents = studentPeers.slice(safePage * 4, safePage * 4 + 4);
     <span>{safePage + 1} / {totalPages}</span>
     <button onClick={() => setPage(page + 1)} style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: "#333", color: "white", cursor: "pointer" }}>Next ▶</button>
   </div>
-)} 
+)}
               {studentPeers.length === 0 && <div style={{ background: "#222", borderRadius: 10, height: 180, display: "flex", alignItems: "center", justifyContent: "center" }}>No students yet</div>}
             </>
           )}
@@ -334,56 +334,4 @@ const visibleStudents = studentPeers.slice(safePage * 4, safePage * 4 + 4);
       <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 16, flexWrap: "wrap" }}>
         <button onClick={toggleMute} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"linear-gradient(90deg,#FFC0CB,#FF0000)", color: "white", cursor: "pointer" }}>{muted ? "Unmute" : "Mute"}</button>
         <button onClick={toggleCam} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"linear-gradient(90deg,#9966CC,#36454F)", color: "white", cursor: "pointer" }}>{camOff ? "Camera On" : "Camera Off"}</button>
-        <button onClick={toggleRaise} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"linear-gradient(90deg,#AA4157,#000080)", color: "white", fontWeight: "bold", cursor: "pointer" }}>{myRaised ? "✋ Lower Hand" : "✋ Raise Hand"}</button>
-        {role === "teacher" && (<button onClick={toggleMuteAll} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#ef4444", color: "white", cursor: "pointer" }}>{allMuted ? "🔈 Unmute All" : "🔇 Mute All"}</button>)}       </div>
-      <button onClick={toggleProjector} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#2563eb", color: "white", cursor: "pointer" }}>
-  📽️ Projector Mode
-</button>
-      <button onClick={toggleCast} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#9333ea", color: "white", cursor: "pointer", marginLeft: 10 }}>
-  📺 Cast TV
-</button> 
-      
-          {role === "teacher" && (
-            <>
-              {Object.keys(raisedHands).filter((k: any) => raisedHands[k]).length > 0 && (
-                <div style={{ position: "fixed", top: 60, left: "50%", transform: "translateX(-50%)", zIndex: 9999, background: "#facc15", color: "black", padding: "10px 18px", borderRadius: 999, fontWeight: "bold", boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>
-                  ✋ Hands Raised: {Object.keys(raisedHands).filter((k: any) => raisedHands[k]).join(", ")}
-                </div>
-              )}
-            </>
-          )}
-    </div>
-  );
-}
-
-function PeerVideoFull({ stream }: any) {
-  const ref = useRef<any>(null);
-  useEffect(() => { if (ref.current) { ref.current.srcObject = stream; ref.current.play().catch(() => {}); } }, [stream]);
-  return (
-    <div style={{ position: "relative", width: "100%", height: "100%" }}>
-      <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      <button onClick={(e) => { e.stopPropagation(); const el = (e.target as any).parentElement; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); }} style={{ position: "absolute", top: 5, right: 5, zIndex: 5, background: "black", color: "white", border: "none", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>⛶</button>
-    </div>
-  );
-}
-
-function PeerVideoSmall({ stream }: any) {
-  const ref = useRef<any>(null);
-  useEffect(() => {
-    const v = ref.current;
-    if (v && stream) {
-      v.srcObject = stream;
-      v.muted = false;
-      const p = v.play();
-      if (p) p.catch(() => {});
-      const t = setTimeout(() => { v.play().catch(() => {}); }, 500);
-      return () => clearTimeout(t);
-    }
-  }, [stream]);
-  return (
-    <div style={{ position: "relative", width: "100%", height: "100%", background: "#000" }}>
-      <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      <button onClick={(e) => { e.stopPropagation(); const el = (e.target as any).parentElement; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); }} style={{ position: "absolute", top: 5, right: 5, zIndex: 5, background: "black", color: "white", border: "none", borderRadius: 6, padding: "4px 8px", cursor: "pointer" }}>⛶</button>
-    </div>
-  );
-} 
+        <button onClick={toggleRaise} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"linear-gradient(90deg,#AA4157,#000080)", color: "white", fontWeight: "bold 
