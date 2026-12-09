@@ -283,24 +283,24 @@ const visibleStudents = studentPeers.slice(safePage * 4, safePage * 4 + 4);
       <div style={{ display: "flex", gap: 12, marginTop: 12, alignItems: "flex-start" }}>
         <div style={{ flex: 2 }}>
           {role === "teacher" ? (
-            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative",boxShadow: "inset 0 0 0 3px #FFC0CB, inset 0 0 0 7px #9966CC, 0 0 0 11PX #000080"}}>
+            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative",boxShadow: "inset 0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080"}}>
               <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
               <video ref={myVideoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
           ) : teacherPeer ? (
-            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative",boxShadow: "inset 0 0 0 3px #FFC0CB, inset 0 0 0 7px #9966CC, 0 0 0 11PX #000080"}}>
+            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative",boxShadow: "inset 0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080"}}>
               <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>Teacher</p>
               <PeerVideoFull stream={teacherPeer.stream} />
             </div>
           ) : (
-            <div style={{ background: "#222", borderRadius: 10, height: 600, display: "flex", alignItems: "center", justifyContent: "center",boxShadow: "inset 0 0 0 3px #FFC0CB, inset 0 0 0 7px #9966CC, 0 0 0 11PX #000080"}}>Waiting for Teacher...</div>
+            <div style={{ background: "#222", borderRadius: 10, height: 600, display: "flex", alignItems: "center", justifyContent: "center",boxShadow: "inset 0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11PX #000080"}}>Waiting for Teacher...</div>
           )}
           <video ref={role === "student" ? myVideoRef : undefined} autoPlay playsInline muted style={{ display: "none" }} />
         </div>
 
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
           {role === "student" && (
-            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative",boxShadow: "inset 0 0 0 3px #FFC0CB, inset 0 0 0 7px #9966CC, 0 0 0 11PX #000080"}}>
+            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative",boxShadow: "inset 0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080,inset 0 0 0 3px #FFC0CB, inset 0 0 0 7px #9966CC,inset 0 0 0 11px #000080"}}>
               <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
               <video ref={myVideoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
@@ -309,7 +309,7 @@ const visibleStudents = studentPeers.slice(safePage * 4, safePage * 4 + 4);
             <>
               <p style={{ margin: 0, fontWeight: "bold" }}>Students ({studentPeers.length})</p>
               {visibleStudents.map((p: any) => (
-                <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative",boxShadow: "inset 0 0 0 3px #FFC0CB, inset 0 0 0 7px #9966CC, 0 0 0 11PX #000080"}}>
+                <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative",boxShadow: "inset 0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080"}}>
                   <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{raisedHands[p.name] ? "✋ " : ""}{p.name}</p>
                   <PeerVideoSmall stream={p.stream} />
                 </div>
