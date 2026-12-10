@@ -115,7 +115,7 @@ export default function Home() {
             <h2>{role === "teacher" ? "👩‍🏫 Teacher Login" : "🧑‍🎓 Student Login"}</h2>
             <input placeholder="Your Name" value={name} onChange={(e) => setName(e.target.value)} style={{ width: "100%", padding: 12, marginBottom: 10, borderRadius: 8, color: "black" }} />
             <select value={room} onChange={(e) => setRoom(e.target.value)} style={{ width: "100%", padding: 12, marginBottom: 10, borderRadius: 8, color: "black" }}>
-              {Array.from({ length: 15 }, (_, i) => <option key={i} value={String(i + 1)}>Room {i + 1}</option>)}
+              {['111','121','131','141','151','161','171','181','191','201'].map(id => <option key={id} value={id}>Class ID {id}</option>)} 
             </select>
             <button onClick={join} style={{ width: "100%", padding: 12, background: role === "teacher" ? "gold" : "#2563eb", color: role === "teacher" ? "black" : "white", fontWeight: "bold", borderRadius: 8 }}>{role === "teacher" ? "Start Class" : "Join Class"}</button>
             <button onClick={() => setRole("none")} style={{ marginTop: 10, background: "transparent", color: "#aaa", border: "none" }}>← Back</button>
