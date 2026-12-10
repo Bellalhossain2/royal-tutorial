@@ -73,7 +73,8 @@ export default function Home() {
 
   const join = async () => {
     if (!name.trim()) return alert("Enter your name");
-    try {
+    localStorage.setItem('royal_profile', JSON.stringify({name, room, role})) 
+      try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
       myStreamRef.current = stream;
       const safeName = cleanName(name);
@@ -97,6 +98,12 @@ export default function Home() {
             if (data?.type === "raise-hand") {
               setRaisedHands((prev: any) => ({ ...prev, [data.name]: data.raised }));
             }
+            if (data?.type === "class-finished") {
+  const nextId = String(Number(room) + 10)
+  localStorage.setItem('royal_profile', JSON.stringify({name, room: nextId, role}))
+  alert('Class ' + room + ' Complete! ✅ New ID: ' + nextId)
+  window.location.reload()
+} 
             if (data?.type === "mute-all") {
               setMuted(true);
               myStreamRef.current?.getAudioTracks().forEach((t: any) => (t.enabled = false));
