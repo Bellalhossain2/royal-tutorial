@@ -104,6 +104,9 @@ export default function Home() {
             }
             if (data?.type === "mute-all") { setMuted(true); myStreamRef.current?.getAudioTracks().forEach((t: any) => t.enabled = false); }
             if (data?.type === "unmute-all") { setMuted(false); myStreamRef.current?.getAudioTracks().forEach((t: any) => t.enabled = true); }
+            if (data?.type === "my-mute") {
+  document.querySelectorAll("video").forEach((v:any) => { v.muted = data.muted; });
+} 
           });
           const call: any = peer.call("royal-room-" + room + "-teacher", stream);
           call.on("stream", (rs: any) => addPeer("royal-room-" + room + "-teacher", rs, "Teacher"));
@@ -167,21 +170,15 @@ export default function Home() {
     myStreamRef.current?.getTracks().forEach((t: any) => t.stop());
     setJoined(false); setPeers([]); setRole("none"); setMyRaised(false); setRaisedHands({});
   };
-
- const toggleMute = async () => {
+const toggleMute = () => {
   const next = !muted;
   setMuted(next);
-  if (next) {
-    myStreamRef.current?.getAudioTracks().forEach((tr: any) => tr.stop());
-  } else {
-    try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const newTrack = s.getAudioTracks()[0];
-      myStreamRef.current?.removeTrack(myStreamRef.current.getAudioTracks()[0]);
-      myStreamRef.current?.addTrack(newTrack);
-      // send new sound to other phone
-      connectionsRef.current.forEach((c:any) => { try { c.send({type:"new-audio"}) } catch(e){} });
-    } catch(e) {}
+  myStreamRef.current?.getAudioTracks().forEach((tr: any) => tr.enabled = !next);
+  if (role === "student" && dataConnRef.current) {
+    try { dataConnRef.current.send({ type: "my-mute", name: cleanName(name), muted: next }); } catch(e) {}
+  }
+  if (role === "teacher") {
+    connectionsRef.current.forEach((c:any) => { try { c.send({ type: "my-mute", name: "Teacher", muted: next }); } catch(e){} });
   }
 }; 
   const [allMuted, setAllMuted] = useState(false);
