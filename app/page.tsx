@@ -168,11 +168,22 @@ export default function Home() {
     setJoined(false); setPeers([]); setRole("none"); setMyRaised(false); setRaisedHands({});
   };
 
-  const toggleMute = () => {
-    const next = !muted;
-    setMuted(next);
-    myStreamRef.current?.getAudioTracks().forEach((tr: any) => tr.enabled = !next);
-  };
+ const toggleMute = async () => {
+  const next = !muted;
+  setMuted(next);
+  if (next) {
+    myStreamRef.current?.getAudioTracks().forEach((tr: any) => tr.stop());
+  } else {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const newTrack = s.getAudioTracks()[0];
+      myStreamRef.current?.removeTrack(myStreamRef.current.getAudioTracks()[0]);
+      myStreamRef.current?.addTrack(newTrack);
+      // send new sound to other phone
+      connectionsRef.current.forEach((c:any) => { try { c.send({type:"new-audio"}) } catch(e){} });
+    } catch(e) {}
+  }
+}; 
   const [allMuted, setAllMuted] = useState(false);
   const toggleMuteAll = () => {
     const next = !allMuted; setAllMuted(next);
