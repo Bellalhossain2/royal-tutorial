@@ -19,6 +19,7 @@ const CLASS_IDS: any = {
 13:[1311,1321,1331,1341,1351,1361,1371,1381],
 14:[1411,1421,1431,1441,1451,1461,1471,1481]
 };
+const FRAME = "inset 0 0 0 3px #FFC0CB,inset 0 0 0 7px #9966CC,inset 0 0 0 11px #000080";
 
 function formatTime(t?: number | null) {
   if (!t) return "-";
@@ -27,9 +28,7 @@ function formatTime(t?: number | null) {
 function formatDuration(start?: number | null, end?: number | null) {
   if (!start || !end) return "";
   const totalSec = Math.floor((end - start) / 1000);
-  const mins = Math.floor(totalSec / 60);
-  const secs = totalSec % 60;
-  return `${mins} min ${secs} sec`;
+  return `${Math.floor(totalSec / 60)} min ${totalSec % 60} sec`;
 }
 
 export default function Home() {
@@ -37,7 +36,6 @@ export default function Home() {
   const [name, setName] = useState<string>("");
   const [room, setRoom] = useState<string>("111");
   const [classNum, setClassNum] = useState<string>("1");
-
   useEffect(() => {
     const p = JSON.parse(localStorage.getItem('royal_profile') || 'null')
     if (p) {
@@ -46,11 +44,7 @@ export default function Home() {
       setClassNum(CLASS_IDS[c] ? c : "1");
     }
   }, [])
-
-  const changeClass = (c: string) => {
-    setClassNum(c);
-    setRoom(String(CLASS_IDS[c][0]));
-  };
+  const changeClass = (c: string) => { setClassNum(c); setRoom(String(CLASS_IDS[c][0])); };
 
   const [joined, setJoined] = useState(false);
   const [peers, setPeers] = useState<any[]>([]);
@@ -60,23 +54,10 @@ export default function Home() {
   const [raisedHands, setRaisedHands] = useState<any>({});
   const [firebaseRooms, setFirebaseRooms] = useState<any>({});
   const [page, setPage] = useState(0);
-
-  useEffect(() => {
-    const t = setInterval(() => setPage((p) => p + 1), 5000);
-    return () => clearInterval(t);
-  }, []);
-
+  useEffect(() => { const t = setInterval(() => setPage((p) => p + 1), 5000); return () => clearInterval(t); }, []);
   const [now, setNow] = useState(0);
-  useEffect(() => {
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-
-  useEffect(() => {
-    const unsub = listenRooms((rooms: any) => { setFirebaseRooms(rooms); });
-    return () => unsub();
-  }, []);
+  useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { const unsub = listenRooms((rooms: any) => setFirebaseRooms(rooms)); return () => unsub(); }, []);
 
   const myVideoRef = useRef<any>(null);
   const myStreamRef = useRef<any>(null);
@@ -84,7 +65,6 @@ export default function Home() {
   const connectionsRef = useRef<any[]>([]);
   const dataConnRef = useRef<any>(null);
   const cleanName = (n: string) => n.replace(/[^a-zA-Z0-9]/g, "") || "User";
-
   const addPeer = (id: string, stream: any, peerName: string) => {
     setPeers((prev: any[]) => {
       const existing = prev.find((p: any) => p.id === id);
@@ -110,7 +90,7 @@ export default function Home() {
       peerRef.current = peer;
       peer.on("open", () => {
         setJoined(true);
-        if (role === "teacher") { teacherOnline(room, name); } else { studentJoin(room, safeName, name); }
+        if (role === "teacher") teacherOnline(room, name); else studentJoin(room, safeName, name);
         if (role === "student") {
           const dc: any = peer.connect("royal-room-" + room + "-teacher");
           dc.on("open", () => { dataConnRef.current = dc; dc.send({ type: "join", name: cleanName(name) }); });
@@ -122,21 +102,21 @@ export default function Home() {
               alert('Class ' + classNum + ' ID ' + room + ' Complete! New ID: ' + nextId);
               window.location.reload();
             }
-            if (data?.type === "mute-all") { setMuted(true); myStreamRef.current?.getAudioTracks().forEach((t: any) => (t.enabled = false)); }
-            if (data?.type === "unmute-all") { setMuted(false); myStreamRef.current?.getAudioTracks().forEach((t: any) => { t.enabled = true; }); }
+            if (data?.type === "mute-all") { setMuted(true); myStreamRef.current?.getAudioTracks().forEach((t: any) => t.enabled = false); }
+            if (data?.type === "unmute-all") { setMuted(false); myStreamRef.current?.getAudioTracks().forEach((t: any) => t.enabled = true); }
           });
           const call: any = peer.call("royal-room-" + room + "-teacher", stream);
-          call.on("stream", (remoteStream: any) => addPeer("royal-room-" + room + "-teacher", remoteStream, "Teacher"));
+          call.on("stream", (rs: any) => addPeer("royal-room-" + room + "-teacher", rs, "Teacher"));
           call.on("close", () => removePeer("royal-room-" + room + "-teacher"));
         }
       });
       peer.on("call", (call: any) => {
         call.answer(stream);
-        call.on("stream", (remoteStream: any) => {
-          let displayName = call.peer.includes("teacher") ? "Teacher" : call.peer;
+        call.on("stream", (rs: any) => {
+          let dn = call.peer.includes("teacher") ? "Teacher" : call.peer;
           const parts = call.peer.split("-");
-          if (parts.length >= 4) displayName = parts[3];
-          addPeer(call.peer, remoteStream, displayName);
+          if (parts.length >= 4) dn = parts[3];
+          addPeer(call.peer, rs, dn);
         });
         call.on("close", () => removePeer(call.peer));
       });
@@ -144,28 +124,20 @@ export default function Home() {
         connectionsRef.current.push(conn);
         conn.on("open", () => {
           conn.on("data", (data: any) => {
-            if (data?.type === "join") {
-              setPeers((prev: any[]) => {
-                if (prev.find((p: any) => p.id === conn.peer)) return prev;
-                return [...prev, { id: conn.peer, name: cleanName(data.name), stream: null }];
-              });
-            }
+            if (data?.type === "join") setPeers((prev: any[]) => prev.find((p: any) => p.id === conn.peer) ? prev : [...prev, { id: conn.peer, name: cleanName(data.name), stream: null }]);
             if (data?.type === "raise-hand") setRaisedHands((prev: any) => ({ ...prev, [cleanName(data.name)]: data.raised }));
           });
         });
-        if (role === "teacher") {
-          setTimeout(() => {
-            try {
-              const backCall: any = peer.call(conn.peer, stream);
-              backCall.on("stream", (remoteStream: any) => {
-                let displayName = conn.peer;
-                const parts = conn.peer.split("-");
-                if (parts.length >= 4) displayName = parts[3];
-                addPeer(conn.peer, remoteStream, displayName);
-              });
-            } catch (e) {}
-          }, 500);
-        }
+        if (role === "teacher") setTimeout(() => {
+          try {
+            const backCall: any = peer.call(conn.peer, stream);
+            backCall.on("stream", (rs: any) => {
+              let dn = conn.peer; const parts = conn.peer.split("-");
+              if (parts.length >= 4) dn = parts[3];
+              addPeer(conn.peer, rs, dn);
+            });
+          } catch (e) {}
+        }, 500);
         conn.on("close", () => removePeer(conn.peer));
       });
     } catch (e: any) { alert("Camera / Mic blocked: " + e.message); }
@@ -180,11 +152,8 @@ export default function Home() {
   }, [joined]);
 
   const toggleRaise = () => {
-    const next = !myRaised;
-    setMyRaised(next);
-    if (role === "student" && dataConnRef.current) {
-      try { dataConnRef.current.send({ type: "raise-hand", name: cleanName(name || "Student"), raised: next }); } catch (e) {}
-    }
+    const next = !myRaised; setMyRaised(next);
+    if (role === "student" && dataConnRef.current) try { dataConnRef.current.send({ type: "raise-hand", name: cleanName(name || "Student"), raised: next }); } catch (e) {}
     if (role === "teacher") setRaisedHands((prev: any) => ({ ...prev, [cleanName(name || "Teacher")]: next }));
   };
 
@@ -192,10 +161,7 @@ export default function Home() {
     if (role === "teacher") connectionsRef.current.forEach((c:any) => { try { c.send({type:"class-finished"}) } catch(e){} });
     try {
       if (role === "teacher") await teacherOffline(room);
-      else if (role === "student") {
-        const safeId = name.replace(/[^a-zA-Z0-9_-]/g, "_");
-        await studentLeave(room, safeId);
-      }
+      else if (role === "student") await studentLeave(room, name.replace(/[^a-zA-Z0-9_-]/g, "_"));
     } catch (e) {}
     peerRef.current?.destroy();
     myStreamRef.current?.getTracks().forEach((t: any) => t.stop());
@@ -203,7 +169,9 @@ export default function Home() {
   };
 
   const toggleMute = () => {
-    if (myStreamRef.current) { myStreamRef.current.getAudioTracks().forEach((tr: any) => tr.enabled = muted); setMuted(!muted); }
+    const next = !muted;
+    setMuted(next);
+    myStreamRef.current?.getAudioTracks().forEach((tr: any) => tr.enabled = !next);
   };
   const [allMuted, setAllMuted] = useState(false);
   const toggleMuteAll = () => {
@@ -211,7 +179,9 @@ export default function Home() {
     connectionsRef.current.forEach((conn: any) => { try { conn.send({ type: next ? "mute-all" : "unmute-all" }); } catch (e) {} });
   };
   const toggleCam = () => {
-    if (myStreamRef.current) { myStreamRef.current.getVideoTracks().forEach((tr: any) => tr.enabled = camOff); setCamOff(!camOff); }
+    const next = !camOff;
+    setCamOff(next);
+    myStreamRef.current?.getVideoTracks().forEach((tr: any) => tr.enabled = !next);
   };
   const toggleProjector = async () => {
     try { await document.documentElement.requestFullscreen(); } catch (e) {}
@@ -225,11 +195,12 @@ export default function Home() {
 
   const currentIds = [...(CLASS_IDS[classNum] || [111])];
   if (!currentIds.includes(Number(room))) currentIds.push(Number(room));
+  const frameDiv = <div style={{ position: "absolute", inset: 0, borderRadius: 10, boxShadow: FRAME, pointerEvents: "none", zIndex: 3 }} />;
 
   if (!joined) {
     return (
       <div style={{ minHeight: "100vh", background: "#111", color: "white", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-        <div style={{ width: "100%", maxWidth: 400, background: "#1e1e1e", padding: 24, borderRadius: 16, boxShadow:"0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0  11px #000080"}}>
+        <div style={{ width: "100%", maxWidth: 400, background: "#1e1e1e", padding: 24, borderRadius: 16, boxShadow:"0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080"}}>
           <h1 style={{ textAlign: "center", margin: "0 0 20px" }}>Royal Class</h1>
           <label>Name</label>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" style={{ width: "100%", padding: 12, margin: "6px 0 14px", borderRadius: 8, border: "none", boxSizing: "border-box" }} />
@@ -274,34 +245,38 @@ export default function Home() {
       <div style={{ display: "flex", gap: 12, marginTop: 12, alignItems: "flex-start" }}>
         <div style={{ flex: 2 }}>
           {role === "teacher" ? (
-            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative", boxShadow: "inset 0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080"}}>
-              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
+            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative", boxShadow: FRAME }}>
+              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 4, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
               <video ref={myVideoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              {frameDiv}
             </div>
           ) : teacherPeer ? (
-            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative", boxShadow: "inset 0 0 0 3px #FFC0CB, 0 0 0 7px #9966CC, 0 0 0 11px #000080"}}>
-              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>Teacher</p>
+            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 600, position: "relative", boxShadow: FRAME }}>
+              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 4, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>Teacher</p>
               <PeerVideoFull stream={teacherPeer.stream} />
+              {frameDiv}
             </div>
           ) : (
-            <div style={{ background: "#222", borderRadius: 10, height: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>Waiting for Teacher...</div>
+            <div style={{ background: "#222", borderRadius: 10, height: 600, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: FRAME }}>Waiting for Teacher...</div>
           )}
           <video ref={role === "student" ? myVideoRef : undefined} autoPlay playsInline muted style={{ display: "none" }} />
         </div>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
           {role === "student" && (
-            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative" }}>
-              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
+            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative", boxShadow: FRAME }}>
+              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 4, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
               <video ref={myVideoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              {frameDiv}
             </div>
           )}
           {role === "teacher" && (
             <>
               <p style={{ margin: 0, fontWeight: "bold" }}>Students ({studentPeers.length})</p>
               {visibleStudents.map((p: any) => (
-                <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative" }}>
-                  <p style={{ position: "absolute", top: 5, left: 8, zIndex: 2, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{raisedHands[cleanName(p.name)] ? "✋ " : ""}{p.name}</p>
+                <div key={p.id} style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative", boxShadow: FRAME }}>
+                  <p style={{ position: "absolute", top: 5, left: 8, zIndex: 4, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>{raisedHands[cleanName(p.name)] ? "✋ " : ""}{p.name}</p>
                   <PeerVideoSmall stream={p.stream} />
+                  {frameDiv}
                 </div>
               ))}
               {studentPeers.length > 4 && (
@@ -311,7 +286,7 @@ export default function Home() {
                   <button onClick={() => setPage(page + 1)} style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: "#333", color: "white", cursor: "pointer" }}>Next</button>
                 </div>
               )}
-              {studentPeers.length === 0 && <div style={{ background: "#222", borderRadius: 10, height: 180, display: "flex", alignItems: "center", justifyContent: "center" }}>No students yet</div>}
+              {studentPeers.length === 0 && <div style={{ background: "#222", borderRadius: 10, height: 180, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: FRAME }}>No students yet</div>}
             </>
           )}
         </div>
