@@ -97,7 +97,7 @@ export default function Home() {
           dc.on("data", (data: any) => {
             if (data?.type === "raise-hand") setRaisedHands((prev: any) => ({ ...prev, [cleanName(data.name)]: data.raised }));
             if (data?.type === "class-finished") {
-              const nextId = String(Number(room) + nextId);
+              const nextId = String(Number(room) + 10 );
               localStorage.setItem('royal_profile', JSON.stringify({name, room: nextId, role, classNum}));
               alert('Class ' + classNum + ' ID ' + room + ' Complete! New ID: ' + nextId);
               window.location.reload();
