@@ -19,6 +19,11 @@ const CLASS_IDS: any = {
 13:[1311,1321,1331,1341,1351,1361,1371,1381],
 14:[1411,1421,1431,1441,1451,1461,1471,1481]
 };
+const getNextId = (cur:any, cls:any) => {
+  const list:any[] = (CLASS_IDS as any)[cls] || (Object.values(CLASS_IDS) as any).flat();
+  const i = list.findIndex((x:any) => String(x) === String(cur));
+  return String(list[(i + 1) % list.length]);
+}; 
 const FRAME = "inset 0 0 0 3px #FFC0CB,inset 0 0 0 7px #9966CC,inset 0 0 0 11px #000080";
 
 function formatTime(t?: number | null) {
@@ -97,7 +102,7 @@ export default function Home() {
           dc.on("data", (data: any) => {
             if (data?.type === "raise-hand") setRaisedHands((prev: any) => ({ ...prev, [cleanName(data.name)]: data.raised }));
             if (data?.type === "class-finished") {
-              const nextId = String(Number(room) + 10 );
+              const nextId = getNextId(room,classNum);
               localStorage.setItem('royal_profile', JSON.stringify({name, room: nextId, role, classNum}));
               alert('Class ' + classNum + ' ID ' + room + ' Complete! New ID: ' + nextId);
               window.location.reload();
