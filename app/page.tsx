@@ -5,7 +5,7 @@ import { teacherOnline, teacherOffline, studentJoin, studentLeave, listenRooms }
 
 const CLASS_IDS: any = {
 1:[111,121,131,141],
-2:211,221,231,241],
+2:[211,221,231,241],
 3:[311,321,331,341,351,361],
 4:[411,421,431,441,451,461],
 5:[511,521,531,541,551,561],
