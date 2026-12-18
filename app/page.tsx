@@ -359,7 +359,8 @@ const toggleMute = () => {
      </div>
      <button onClick={toggleProjector} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#2563eb", color: "white", cursor: "pointer", marginTop: 10 }}>Projector Mode</button>
      <button onClick={toggleCast} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#9333ea", color: "white", cursor: "pointer", marginLeft: 10, marginTop: 10 }}>Cast TV</button>
-     {role === "teacher" && Object.keys(raisedHands).filter((k: any) => raisedHands[k]).length > 0 && (
+    <button onClick={toggleFullscreen} style={{padding:"10px 16px",borderRadius:999,border:"none",background:"#111827",color:"white",cursor:"pointer",marginLeft:10,marginTop:10}}>⛶ Full Screen</button> 
+    {role === "teacher" && Object.keys(raisedHands).filter((k: any) => raisedHands[k]).length > 0 && (
        <div style={{ position: "fixed", top: 60, left: "50%", transform: "translateX(-50%)", zIndex: 9999, background: "#facc15", color: "black", padding: "10px 18px", borderRadius: 999, fontWeight: "bold" }}>
          Hands Raised: {Object.keys(raisedHands).filter((k: any) => raisedHands[k]).join(", ")}
        </div>
