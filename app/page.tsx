@@ -44,6 +44,7 @@ export default function Home() {
   const [name, setName] = useState<string>("");
   const [room, setRoom] = useState<string>("111");
   const [classNum, setClassNum] = useState<string>("1");
+  const [teacherOnline, setTeacherOnline] = useState(false);
   useEffect(() => {
     const p = JSON.parse(localStorage.getItem('royal_profile') || 'null')
     if (p) {
@@ -52,7 +53,29 @@ export default function Home() {
       setClassNum(CLASS_IDS[c] ? c : "1");
     }
   }, [])
-  const changeClass = (c: string) => { setClassNum(c); setRoom(String(CLASS_IDS[c][0])); };
+  useEffect(() => {
+  if (role !== "student" || joined) return;
+  let alive = true;
+  const pp:any = new Peer("ping-" + Math.random().toString(36).slice(2,9));
+  const tick = () => {
+    if (!alive || !pp.open) return;
+    const c:any = pp.connect("royal-room-" + room + "-teacher", { reliable:true, metadata:{ping:true} });
+    const to = setTimeout(() => { try{c.close();}catch(e){} setTeacherOnline(false); }, 2500);
+    c.on("open", () => c.send({ type:"ping-teacher" }));
+    c.on("data", (d:any) => {
+      if (d?.type === "teacher-alive") {
+        clearTimeout(to);
+        setTeacherOnline(true);
+        try{c.close();}catch(e){}
+      }
+    });
+    c.on("error", () => { clearTimeout(to); setTeacherOnline(false); });
+  };
+  const t = setInterval(tick, 4000);
+  pp.on("open", tick);
+  return () => { alive=false; clearInterval(t); try{pp.destroy();}catch(e){} setTeacherOnline(false); };
+}, [role, room, joined])
+    const changeClass = (c: string) => { setClassNum(c); setRoom(String(CLASS_IDS[c][0])); };
 
   const [joined, setJoined] = useState(false);
   const [peers, setPeers] = useState<any[]>([]);
@@ -132,6 +155,17 @@ export default function Home() {
         call.on("close", () => removePeer(call.peer));
       });
       peer.on("connection", (conn: any) => {
+        if ((conn as any).metadata?.ping) {
+  conn.on("open", () => {
+    conn.on("data", (data:any) => {
+      if (data?.type === "ping-teacher") {
+        try { conn.send({ type:"teacher-alive" }); } catch(e) {}
+        setTimeout(() => { try{conn.close();}catch(e){} }, 300);
+      }
+    });
+  });
+  return;
+} 
         connectionsRef.current.push(conn);
         conn.on("open", () => {
           conn.on("data", (data: any) => {
