@@ -184,4 +184,61 @@ export default function Home() {
 addPeer(conn.peer, rs, dn);
 });
 } catch(e) {}
-}, 500); 
+}, 500);
+        conn.on("close", () => removePeer(conn.peer));
+});
+} catch (e:any) { alert("Camera / Mic blocked: " + e.message); }
+};
+
+useEffect(() => {
+  if (joined && myVideoRef.current && myStreamRef.current) {
+    myVideoRef.current.srcObject = myStreamRef.current;
+    myVideoRef.current.muted = true;
+    myVideoRef.current.play().catch(() => {});
+  }
+}, [joined]);
+
+const toggleRaise = () => {
+  const next = !myRaised; setMyRaised(next);
+  if (role === "student" && dataConnRef.current) try { dataConnRef.current.send({ type:"raise-hand", name: cleanName(name || "Student"), raised: next }); } catch(e) {}
+  if (role === "teacher") setRaisedHands((prev:any) => ({ ...prev, [cleanName(name || "Teacher")]: next }));
+};
+
+const leave = async () => {
+  if (role === "teacher") connectionsRef.current.forEach((c:any) => { try { c.send({type:"class-finished"}) } catch(e){} });
+  try {
+    if (role === "teacher") await teacherOffline(room);
+    else if (role === "student") await studentLeave(room, name.replace(/[^a-zA-Z0-9_-]/g,"_"));
+  } catch(e) {}
+  peerRef.current?.destroy();
+  myStreamRef.current?.getTracks().forEach((t:any) => t.stop());
+  setJoined(false); setPeers([]); setRole("none"); setMyRaised(false); setRaisedHands({});
+};
+
+const toggleMute = () => {
+  const next = !muted; setMuted(next);
+  myStreamRef.current?.getAudioTracks().forEach((tr:any) => tr.enabled = !next);
+  if (role === "student" && dataConnRef.current) try { dataConnRef.current.send({type:"my-mute", name: cleanName(name), muted: next}); } catch(e) {}
+  if (role === "teacher") connectionsRef.current.forEach((c:any) => { try { c.send({type:"my-mute", name:"Teacher", muted: next}); } catch(e){} });
+};
+const [allMuted, setAllMuted] = useState(false);
+const toggleMuteAll = () => {
+  const next = !allMuted; setAllMuted(next);
+  connectionsRef.current.forEach((conn:any) => { try { conn.send({type: next ? "mute-all" : "unmute-all"}); } catch(e){} });
+};
+const toggleCam = () => {
+  const next = !camOff; setCamOff(next);
+  myStreamRef.current?.getVideoTracks().forEach((tr:any) => tr.enabled = !next);
+};
+const toggleProjector = async () => {
+  try { await document.documentElement.requestFullscreen(); } catch(e) {}
+  try { await (navigator as any).wakeLock.request("screen"); } catch(e) {}
+};
+const toggleCast = async () => {
+  try { await document.documentElement.requestFullscreen(); } catch(e) {}
+  try { await (navigator as any).wakeLock.request("screen"); } catch(e) {}
+  alert("Cast TV:\nAndroid: Swipe down - Tap Cast - Select TV\n iPhone: Swipe down - Tap Screen Mirroring - Select TV\nVideo will come on TV!");
+};
+const currentIds = [...(CLASS_IDS[classNum] || [111])];
+if (!currentIds.includes(Number(room))) currentIds.push(Number(room));
+const frameDiv = <div style={{position:"absolute",inset:0,borderRadius:10,boxShadow:FRAME,pointerEvents:"none",zIndex:3}} />;         
