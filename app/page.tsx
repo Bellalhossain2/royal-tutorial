@@ -236,6 +236,12 @@ const toggleMute = () => {
    try { await document.documentElement.requestFullscreen(); } catch (e) {}
    try { await (navigator as any).wakeLock.request("screen"); } catch (e) {}
  };
+ const toggleFullscreen = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch(e:any) { alert("Full screen block: " + e.message); }
+}; 
  const toggleCast = async () => {
    try { await document.documentElement.requestFullscreen(); } catch (e) {}
    try { await (navigator as any).wakeLock.request("screen"); } catch (e) {}
