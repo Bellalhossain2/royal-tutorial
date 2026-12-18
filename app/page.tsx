@@ -179,3 +179,9 @@ export default function Home() {
             const backCall: any = peer.call(conn.peer, stream);
             backCall.on("stream", (rs: any) => {
               let dn = conn.peer; const parts = 
+                conn.peer,split("-")
+              if (parts.length >= 4) dn = parts[3];
+addPeer(conn.peer, rs, dn);
+});
+} catch(e) {}
+}, 500); 
