@@ -20,11 +20,14 @@ const CLASS_IDS: any = {
 14:[1411,1421,1431,1441,1451,1461,1471,1481]
 };
 const getNextId = (cur:any, cls:any) => {
-  const list:any[] = (CLASS_IDS as any)[cls] || (Object.values(CLASS_IDS) as any).flat();
-  const i = list.findIndex((x:any) => String(x) === String(cur));
-  return String(list[(i + 1) % list.length]);
-}; 
-const FRAME = "inset 0 0 0 3px #FFC0CB,inset 0 0 0 7px #9966CC,inset 0 0 0 11px #000080";
+  const c = String(cls);
+  const rest = String(cur).slice(c.length);
+  const h = Number(rest[0] || 1);
+  const d = Number(rest.slice(1) || 1);
+  const max = Number(cls) <= 2 ? 4 : Number(cls) <= 5 ? 5 : 8; 
+  if (h < max) return `${c}${h + 1}${d}`;
+  return `${c}1${d + 1}`;
+}; const FRAME = "inset 0 0 0 3px #FFC0CB,inset 0 0 0 7px #9966CC,inset 0 0 0 11px #000080";
 
 function formatTime(t?: number | null) {
   if (!t) return "-";
