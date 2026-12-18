@@ -54,7 +54,7 @@ export default function Home() {
     }
   }, [])
   useEffect(() => {
-  if (role !== "student" || joined) return;
+  if (role !== "student") return;
   let alive = true;
   const pp:any = new Peer("ping-" + Math.random().toString(36).slice(2,9));
   const tick = () => {
@@ -74,7 +74,7 @@ export default function Home() {
   const t = setInterval(tick, 4000);
   pp.on("open", tick);
   return () => { alive=false; clearInterval(t); try{pp.destroy();}catch(e){} setTeacherOnline(false); };
-}, [role, room, joined])
+}, [role, room,]);
     const changeClass = (c: string) => { setClassNum(c); setRoom(String(CLASS_IDS[c][0])); };
 
   const [joined, setJoined] = useState(false);
