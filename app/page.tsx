@@ -59,20 +59,20 @@ export default function Home() {
  const tick = () => {
    if (!alive || !pp.open) return;
    const c:any = pp.connect("royal-room-" + room + "-teacher", { reliable:true, metadata:{ping:true} });
-   const to = setTimeout(() => { try{c.close();}catch(e){} setlsTeacherOnline(false); }, 2500);
+   const to = setTimeout(() => { try{c.close();}catch(e){} setIsTeacherOnline(false); }, 2500);
    c.on("open", () => c.send({ type:"ping-teacher" }));
    c.on("data", (d:any) => {
      if (d?.type === "teacher-alive") {
        clearTimeout(to);
-       setlsTeacherOnline(true);
+       setIsTeacherOnline(true);
        try{c.close();}catch(e){}
      }
    });
-   c.on("error", () => { clearTimeout(to); setlsTeacherOnline(false); });
+   c.on("error", () => { clearTimeout(to); setIsTeacherOnline(false); });
  };
  const t = setInterval(tick, 4000);
  pp.on("open", tick);
- return () => { alive=false; clearInterval(t); try{pp.destroy();}catch(e){} setlsTeacherOnline(false); };
+ return () => { alive=false; clearInterval(t); try{pp.destroy();}catch(e){} setIsTeacherOnline(false); };
 }, [role, room,]);
    const changeClass = (c: string) => { setClassNum(c); setRoom(String(CLASS_IDS[c][0])); };
 
