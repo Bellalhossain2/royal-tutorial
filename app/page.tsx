@@ -236,12 +236,6 @@ const toggleMute = () => {
    try { await document.documentElement.requestFullscreen(); } catch (e) {}
    try { await (navigator as any).wakeLock.request("screen"); } catch (e) {}
  };
- const toggleFullscreen = async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-  } catch(e:any) { alert("Full screen block: " + e.message); }
-}; 
  const toggleCast = async () => {
    try { await document.documentElement.requestFullscreen(); } catch (e) {}
    try { await (navigator as any).wakeLock.request("screen"); } catch (e) {}
@@ -359,7 +353,6 @@ const toggleMute = () => {
      </div>
      <button onClick={toggleProjector} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#2563eb", color: "white", cursor: "pointer", marginTop: 10 }}>Projector Mode</button>
      <button onClick={toggleCast} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#9333ea", color: "white", cursor: "pointer", marginLeft: 10, marginTop: 10 }}>Cast TV</button>
-    <button onClick={toggleFullscreen} style={{padding:"10px 16px",borderRadius:999,border:"none",background:"#111827",color:"white",cursor:"pointer",marginLeft:10,marginTop:10}}>⛶ Full Screen</button> 
     {role === "teacher" && Object.keys(raisedHands).filter((k: any) => raisedHands[k]).length > 0 && (
        <div style={{ position: "fixed", top: 60, left: "50%", transform: "translateX(-50%)", zIndex: 9999, background: "#facc15", color: "black", padding: "10px 18px", borderRadius: 999, fontWeight: "bold" }}>
          Hands Raised: {Object.keys(raisedHands).filter((k: any) => raisedHands[k]).join(", ")}
@@ -368,19 +361,26 @@ const toggleMute = () => {
    </div>
  );
 }
-
 function PeerVideoFull({ stream }: any) {
- const ref = useRef<any>(null);
- useEffect(() => { if (ref.current && stream) { ref.current.srcObject = stream; ref.current.play().catch(() => {}); } }, [stream]);
- return (
-   <div style={{ position: "relative", width: "100%", height: "100%" }}>
-     <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-     <button onClick={(e) => { e.stopPropagation(); const el = (e.target as any).parentElement; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); }} style={{ position: "absolute", top: 5, right: 5, zIndex: 5, background: "black", color: "white", border: "none", borderRadius: 8, padding: "6px 10px", cursor: "pointer" }}>Full</button>
-   </div>
- );
-}
+  const ref = useRef<any>(null);
+  const boxRef = useRef<any>(null);
+  useEffect(() => { if (ref.current && stream) { ref.current.srcObject = stream; ref.current.play().catch(() => {}); } }, [stream]);
+  const goFull = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (boxRef.current) await boxRef.current.requestFullscreen();
+    } catch(e:any) { alert("Full screen block: " + e.message); }
+  };
+  return (
+    <div ref={boxRef} style={{position:"relative",width:"100%",height:"100%",background:"#000"}}>
+      <video ref={ref} autoPlay playsInline style={{width:"100%",height:"100%",objectFit:"cover"}} />
+      <button onClick={goFull} style={{position:"absolute",top:8,right:8,zIndex:10,width:40,height:40,borderRadius:999,border:"none",background:"rgba(0,0,0,0.7)",color:"#fff",fontSize:18,cursor:"pointer"}}>⛶</button>
+    </div>
+  );
+} 
 function PeerVideoSmall({ stream }: any) {
  const ref = useRef<any>(null);
  useEffect(() => { if (ref.current && stream) { ref.current.srcObject = stream; ref.current.play().catch(() => {}); } }, [stream]);
  return <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
 }
+
