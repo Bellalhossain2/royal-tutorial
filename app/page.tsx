@@ -43,7 +43,7 @@ export default function Home() {
  const [name, setName] = useState<string>("");
  const [room, setRoom] = useState<string>("111");
  const [classNum, setClassNum] = useState<string>("1");
- const [teacherOnline, setTeacherOnline] = useState(false);
+ const [isTeacherOnline, setIsTeacherOnline] = useState(false); 
  useEffect(() => {
    const p = JSON.parse(localStorage.getItem('royal_profile') || 'null')
    if (p) {
@@ -120,7 +120,7 @@ export default function Home() {
      peerRef.current = peer;
      peer.on("open", () => {
        setJoined(true);
-       if (role === "teacher") isteacherOnline(room, name); else studentJoin(room, safeName, name);
+       if (role === "teacher") teacherOnline(room, name); else studentJoin(room, safeName, name);
        if (role === "student") {
          const dc: any = peer.connect("royal-room-" + room + "-teacher");
          dc.on("open", () => { dataConnRef.current = dc; dc.send({ type: "join", name: cleanName(name) }); });
