@@ -113,7 +113,8 @@ export default function Home() {
    if (!name.trim()) return alert("Enter your name");
    localStorage.setItem('royal_profile', JSON.stringify({name, room, role, classNum}))
    try {
-     const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+     const rawStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      const stream = makeBeautyStream(rawstream);
      myStreamRef.current = stream;
      const safeName = cleanName(name);
      const peerId = role === "teacher" ? "royal-room-" + room + "-teacher" : "royal-room-" + room + "-" + safeName + "-" + Math.floor(Math.random() * 10000);
@@ -399,4 +400,32 @@ function PeerVideoSmall({ stream, label }: any) {
       <button onClick={goFull} style={{ position: "absolute", top: 5, right: 5, zIndex: 5, background: "rgba(0,0,0,0.7)", color: "white", border: "none", borderRadius: 999, width: 34, height: 34, cursor: "pointer", fontSize: 14 }}>⛶</button>
     </div>
   );
+}
+function makeBeautyStream(rawStream: any) {
+  const video = document.createElement("video");
+  video.srcObject = rawStream;
+  video.muted = true;
+  video.playsInline = true;
+  video.play().catch(() => {});
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 480;
+  const ctx: any = canvas.getContext("2d");
+  const draw = () => {
+    if (video.readyState >= 2) {
+      ctx.filter = "brightness(1.12) contrast(1.05) saturate(1.15)";
+      ctx.drawImage(video, 0, 0, 640, 480);
+      ctx.globalAlpha = 0.35;
+      ctx.filter = "blur(6px) brightness(1.15)";
+      ctx.drawImage(video, 0, 0, 640, 480);
+      ctx.globalAlpha = 1;
+      ctx.filter = "none";
+    }
+    requestAnimationFrame(draw);
+  };
+  draw();
+  const canvasStream: any = (canvas as any).captureStream(30);
+  const audioTrack = rawStream.getAudioTracks()[0];
+  if (audioTrack) canvasStream.addTrack(audioTrack);
+  return canvasStream;
 } 
