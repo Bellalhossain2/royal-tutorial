@@ -411,28 +411,39 @@ function makeBeautyStream(rawStream: any) {
   canvas.width = 640;
   canvas.height = 480;
   const ctx: any = canvas.getContext("2d");
+  const temp = document.createElement("canvas");
+  temp.width = 640;
+  temp.height = 480;
+  const tctx: any = temp.getContext("2d");
+
   const draw = () => {
     if (video.readyState >= 2) {
-      // 1. Normal background
-      ctx.filter = "brightness(1.05)";
-      ctx.drawImage(video, 0, 0, 640, 480);
+      // 1. Slim warp - bend center, no ghost
+      // Bigger number = more slim. Now 0.50 = very slim
+      const slim = 0.50;
+      tctx.filter = "brightness(1.10) contrast(1.04) saturate(1.12)";
+      for (let x = 0; x < 640; x += 4) {
+        const u = (x - 320) / 320;
+        const su = u + slim * u * (1 - u * u);
+        const sx = 320 + su * 320;
+        tctx.drawImage(video, sx, 0, 6, 480, x, 0, 4, 480);
+      }
 
-      // 2. Only face area
+      // 2. Put warped picture to main
+      ctx.filter = "none";
+      ctx.globalAlpha = 1;
+      ctx.drawImage(temp, 0, 0);
+
+      // 3. Smooth skin only face area, same picture so no ghost
       ctx.save();
       ctx.beginPath();
-      ctx.ellipse(320, 250, 175, 215, 0, 0, Math.PI * 2);
+      ctx.ellipse(320, 240, 180, 220, 0, 0, Math.PI * 2);
       ctx.clip();
-
-      // 3. More slim face - squeeze 25%
-      ctx.filter = "brightness(1.14) contrast(1.04) saturate(1.12)";
-      ctx.drawImage(video, 80, 0, 480, 480);
-
-      // 4. More smooth skin
-      ctx.globalAlpha = 0.65;
-      ctx.filter = "blur(12px) brightness(1.22) saturate(1.12)";
-      ctx.drawImage(video, 80, 0, 480, 480);
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.60;
+      ctx.filter = "blur(12px) brightness(1.18)";
+      ctx.drawImage(temp, 0, 0);
       ctx.restore();
+      ctx.globalAlpha = 1;
       ctx.filter = "none";
     }
     requestAnimationFrame(draw);
