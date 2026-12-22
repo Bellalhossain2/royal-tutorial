@@ -413,12 +413,26 @@ function makeBeautyStream(rawStream: any) {
   const ctx: any = canvas.getContext("2d");
   const draw = () => {
     if (video.readyState >= 2) {
-      ctx.filter = "brightness(1.12) contrast(1.05) saturate(1.15)";
+      // 1. Normal background, no filter
+      ctx.filter = "brightness(1.05)";
       ctx.drawImage(video, 0, 0, 640, 480);
-      ctx.globalAlpha = 0.35;
-      ctx.filter = "blur(6px) brightness(1.15)";
-      ctx.drawImage(video, 0, 0, 640, 480);
+
+      // 2. Only face area - center ellipse, bigger
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(320, 215, 165, 200, 0, 0, Math.PI * 2);
+      ctx.clip();
+
+      // 3. More slim face - squeeze 15%
+      ctx.filter = "brightness(1.14) contrast(1.04) saturate(1.12)";
+      ctx.drawImage(video, 48, 0, 544, 480);
+
+      // 4. More smooth skin only on face
+      ctx.globalAlpha = 0.65;
+      ctx.filter = "blur(12px) brightness(1.22) saturate(1.12)";
+      ctx.drawImage(video, 48, 0, 544, 480);
       ctx.globalAlpha = 1;
+      ctx.restore();
       ctx.filter = "none";
     }
     requestAnimationFrame(draw);
