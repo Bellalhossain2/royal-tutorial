@@ -407,50 +407,52 @@ function makeBeautyStream(rawStream: any) {
   video.muted = true;
   video.playsInline = true;
   video.play().catch(() => {});
+
+  const W = 480, H = 360;
   const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = 480;
+  canvas.width = W; canvas.height = H;
   const ctx: any = canvas.getContext("2d");
   const temp = document.createElement("canvas");
-  temp.width = 640;
-  temp.height = 480;
+  temp.width = W; temp.height = H;
   const tctx: any = temp.getContext("2d");
 
-  const mapX = (x: number, slim: number) => {
-    const u = (x - 320) / 320;
-    const su = u + slim * u * (1 - u * u);
-    return Math.max(0, Math.min(639, 320 + su * 320));
-  };
+  // Pre-make slim map one time only, not every frame
+  const slim = 0.32;
+  const slices: any[] = [];
+  for (let x = 0; x < W; x += 8) {
+    const map = (xx: number) => {
+      const u = (xx - W/2) / (W/2);
+      return Math.max(0, Math.min(W-1, W/2 + (u + slim * u * (1 - u*u)) * (W/2)));
+    };
+    const sx = map(x), sx2 = map(x + 8);
+    slices.push({ x, sx, sw: Math.max(1, sx2 - sx) });
+  }
 
-  const draw = () => {
-    if (video.readyState >= 2) {
-      // 1. Slim warp center
-      const slim = 0.32;
-      tctx.filter = "brightness(1.10) contrast(1.04) saturate(1.12)";
-      for (let x = 0; x < 640; x += 2) {
-        const sx = mapX(x, slim);
-        const sx2 = mapX(x + 2, slim);
-        const sw = Math.max(1, sx2 - sx);
-        tctx.drawImage(video, sx, 0, sw, 480, x, 0, 2, 480);
-      }
-
-      // 2. Main picture
-      ctx.filter = "none";
-      ctx.globalAlpha = 1;
-      ctx.drawImage(temp, 0, 0);
-
-      // 3. Smooth full picture, no box, no line
-      ctx.globalAlpha = 0.45;
-      ctx.filter = "blur(10px) brightness(1.16)";
-      ctx.drawImage(temp, 0, 0);
-
-      ctx.globalAlpha = 1;
-      ctx.filter = "none";
-    }
+  let last = 0;
+  const draw = (t: number) => {
     requestAnimationFrame(draw);
+    if (t - last < 40) return; // 25 fps, fast and smooth
+    last = t;
+    if (video.readyState < 2) return;
+
+    tctx.filter = "brightness(1.10) contrast(1.04) saturate(1.12)";
+    for (const s of slices) {
+      tctx.drawImage(video, s.sx, 0, s.sw, H, s.x, 0, 8, H);
+    }
+    ctx.globalAlpha = 1;
+    ctx.filter = "none";
+    ctx.drawImage(temp, 0, 0);
+
+    ctx.globalAlpha = 0.40;
+    ctx.filter = "blur(5px) brightness(1.14)";
+    ctx.drawImage(temp, 0, 0);
+
+    ctx.globalAlpha = 1;
+    ctx.filter = "none";
   };
-  draw();
-  const canvasStream: any = (canvas as any).captureStream(30);
+  requestAnimationFrame(draw);
+
+  const canvasStream: any = (canvas as any).captureStream(25);
   const audioTrack = rawStream.getAudioTracks()[0];
   if (audioTrack) canvasStream.addTrack(audioTrack);
   return canvasStream;
