@@ -424,6 +424,7 @@ function makeBeautyStream(rawStream: any) {
 
   const draw = () => {
     if (video.readyState >= 2) {
+      // 1. Slim warp center
       const slim = 0.32;
       tctx.filter = "brightness(1.10) contrast(1.04) saturate(1.12)";
       for (let x = 0; x < 640; x += 2) {
@@ -432,18 +433,17 @@ function makeBeautyStream(rawStream: any) {
         const sw = Math.max(1, sx2 - sx);
         tctx.drawImage(video, sx, 0, sw, 480, x, 0, 2, 480);
       }
+
+      // 2. Main picture
       ctx.filter = "none";
       ctx.globalAlpha = 1;
       ctx.drawImage(temp, 0, 0);
 
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(320, 240, 175, 215, 0, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.globalAlpha = 0.50;
+      // 3. Smooth full picture, no box, no line
+      ctx.globalAlpha = 0.45;
       ctx.filter = "blur(10px) brightness(1.16)";
       ctx.drawImage(temp, 0, 0);
-      ctx.restore();
+
       ctx.globalAlpha = 1;
       ctx.filter = "none";
     }
