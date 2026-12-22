@@ -420,7 +420,7 @@ function makeBeautyStream(rawStream: any) {
       // 2. Only face area - center ellipse, bigger
       ctx.save();
       ctx.beginPath();
-      ctx.ellipse(320, 215, 165, 200, 0, 0, Math.PI * 2);
+      ctx.ellipse(320, 240, 190, 225, 0, 0, Math.PI * 2);
       ctx.clip();
 
       // 3. More slim face - squeeze 15%
