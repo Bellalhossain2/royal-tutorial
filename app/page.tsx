@@ -114,7 +114,7 @@ export default function Home() {
    localStorage.setItem('royal_profile', JSON.stringify({name, room, role, classNum}))
    try {
      const rawStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      const stream = makeBeautyStream(rawstream);
+      const stream = makeBeautyStream(rawStream);
      myStreamRef.current = stream;
      const safeName = cleanName(name);
      const peerId = role === "teacher" ? "royal-room-" + room + "-teacher" : "royal-room-" + room + "-" + safeName + "-" + Math.floor(Math.random() * 10000);
