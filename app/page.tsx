@@ -412,47 +412,55 @@ function makeBeautyStream(rawStream: any) {
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const ctx: any = canvas.getContext("2d");
+
   const temp = document.createElement("canvas");
   temp.width = W; temp.height = H;
   const tctx: any = temp.getContext("2d");
 
-  // Pre-make slim map one time only, not every frame
+  // Small canvas for smooth, no blur = fast
+  const small = document.createElement("canvas");
+  small.width = 120; small.height = 90;
+  const sctx: any = small.getContext("2d");
+
   const slim = 0.32;
   const slices: any[] = [];
-  for (let x = 0; x < W; x += 8) {
+  for (let x = 0; x < W; x += 12) {
     const map = (xx: number) => {
       const u = (xx - W/2) / (W/2);
       return Math.max(0, Math.min(W-1, W/2 + (u + slim * u * (1 - u*u)) * (W/2)));
     };
-    const sx = map(x), sx2 = map(x + 8);
+    const sx = map(x), sx2 = map(x + 12);
     slices.push({ x, sx, sw: Math.max(1, sx2 - sx) });
   }
 
   let last = 0;
   const draw = (t: number) => {
     requestAnimationFrame(draw);
-    if (t - last < 40) return; // 25 fps, fast and smooth
+    if (t - last < 33) return;
     last = t;
     if (video.readyState < 2) return;
 
-    tctx.filter = "brightness(1.10) contrast(1.04) saturate(1.12)";
+    // 1. Slim
+    tctx.filter = "brightness(1.12) saturate(1.12)";
     for (const s of slices) {
-      tctx.drawImage(video, s.sx, 0, s.sw, H, s.x, 0, 8, H);
+      tctx.drawImage(video, s.sx, 0, s.sw, H, s.x, 0, 12, H);
     }
+
+    // 2. Main
     ctx.globalAlpha = 1;
     ctx.filter = "none";
     ctx.drawImage(temp, 0, 0);
 
-    ctx.globalAlpha = 0.40;
-    ctx.filter = "blur(5px) brightness(1.14)";
-    ctx.drawImage(temp, 0, 0);
+    // 3. Smooth fast, no blur
+    sctx.drawImage(temp, 0, 0, 120, 90);
+    ctx.globalAlpha = 0.45;
+    ctx.drawImage(small, 0, 0, W, H);
 
     ctx.globalAlpha = 1;
-    ctx.filter = "none";
   };
   requestAnimationFrame(draw);
 
-  const canvasStream: any = (canvas as any).captureStream(25);
+  const canvasStream: any = (canvas as any).captureStream(30);
   const audioTrack = rawStream.getAudioTracks()[0];
   if (audioTrack) canvasStream.addTrack(audioTrack);
   return canvasStream;
