@@ -140,13 +140,32 @@ export default function Home() {
  document.querySelectorAll("video").forEach((v:any) => { v.muted = data.muted; });
 }
          });
-         const call: any = peer.call("royal-room-" + room + "-teacher", stream);
+          const limitSpeed = (call: any) => {
+  setTimeout(() => {
+    try {
+      call.peerConnection?.getSenders().forEach((sender: any) => {
+        if (sender.track?.kind === "video") {
+          const p = sender.getParameters();
+          if (!p.encodings?.length) p.encodings = [{}];
+          p.encodings[0].maxBitrate = 350000;
+          p.encodings[0].maxFramerate = 24;
+          p.degradationPreference = "maintain-framerate";
+          sender.setParameters(p).catch(() => {});
+        }
+      });
+    } catch {}
+  }, 1000);
+}; 
+          const call: any = peer.call("royal-room-" + room + "-teacher", stream);
          call.on("stream", (rs: any) => addPeer("royal-room-" + room + "-teacher", rs, "Teacher"));
-         call.on("close", () => removePeer("royal-room-" + room + "-teacher"));
+          const call: any = peer.call("royal-room-" + room + "-teacher", stream);
+limitSpeed(call); 
+          call.on("close", () => removePeer("royal-room-" + room + "-teacher"));
        }
      });
      peer.on("call", (call: any) => {
        call.answer(stream);
+        limitSpeed(call);
        call.on("stream", (rs: any) => {
          let dn = call.peer.includes("teacher") ? "Teacher" : call.peer;
          const parts = call.peer.split("-");
@@ -408,7 +427,7 @@ function makeBeautyStream(rawStream: any) {
   video.playsInline = true;
   video.play().catch(() => {});
 
-  const W = 480, H = 360;
+  const W = 384, H = 288;
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const ctx: any = canvas.getContext("2d");
@@ -419,7 +438,7 @@ function makeBeautyStream(rawStream: any) {
 
   // Small canvas for smooth, no blur = fast
   const small = document.createElement("canvas");
-  small.width = 120; small.height = 90;
+  small.width = 96; small.height = 72;
   const sctx: any = small.getContext("2d");
 
   const slim = 0.32;
@@ -452,7 +471,7 @@ function makeBeautyStream(rawStream: any) {
     ctx.drawImage(temp, 0, 0);
 
     // 3. Smooth fast, no blur
-    sctx.drawImage(temp, 0, 0, 120, 90);
+    sctx.drawImage(temp, 0, 0, 96, 72);
     ctx.globalAlpha = 0.45;
     ctx.drawImage(small, 0, 0, W, H);
 
