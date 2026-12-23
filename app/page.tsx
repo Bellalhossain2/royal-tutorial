@@ -238,8 +238,11 @@ limitSpeed(call);
      else if (role === "student") await studentLeave(room, name.replace(/[^a-zA-Z0-9_-]/g, "_"));
    } catch (e) {}
    peerRef.current?.destroy();
-   myStreamRef.current?.getTracks().forEach((t: any) => t.stop());
-   setJoined(false); setPeers([]); setRole("none"); setMyRaised(false); setRaisedHands({});
+  rawStreamRef.current?.getTracks().forEach((t: any) => t.stop());
+beautyStreamRef.current?.getTracks().forEach((t: any) => t.stop());
+callsRef.current = [];
+filterOnRef.current = false; setFilterOn(false); 
+    setJoined(false); setPeers([]); setRole("none"); setMyRaised(false); setRaisedHands({});
  };
 const toggleMute = () => {
  const next = !muted;
