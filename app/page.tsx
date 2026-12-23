@@ -147,7 +147,7 @@ export default function Home() {
         if (sender.track?.kind === "video") {
           const p = sender.getParameters();
           if (!p.encodings?.length) p.encodings = [{}];
-          p.encodings[0].maxBitrate = 700000;
+          p.encodings[0].maxBitrate = 900000;
           p.encodings[0].maxFramerate = 24;
           p.degradationPreference = "maintain-framerate";
           sender.setParameters(p).catch(() => {});
@@ -392,9 +392,9 @@ function PeerVideoFull({ stream, label, frameDiv }: any) {
     } catch(e:any) { alert("Full screen block: " + e.message); }
   };
   return (
-    <div ref={boxRef} style={{ position: "relative", width: "100%", height: "100%",background: "#000" }}>
+    <div ref={boxRef} style={{ position: "relative", width: "100%", height: "auto",aspectRatio:0.75, background: "#000" }}>
       {label ? <div style={{position:"absolute",top:8,left:8,zIndex:5,background:"rgba(0,0,0,0.7)",color:"#fff",padding:"4px 10px",borderRadius:999,fontSize:13}}>{label}</div> : null}
-      <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+      <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       <button onClick={goFull} style={{ position: "absolute", top: 5, right: 5, zIndex: 5, background: "rgba(0,0,0,0.7)", color: "white", border: "none", borderRadius: 999, width: 38, height: 38, cursor: "pointer", fontSize: 16 }}>⛶</button>
       {frameDiv}
     </div>
@@ -414,7 +414,7 @@ function PeerVideoSmall({ stream, label }: any) {
   return (
     <div ref={boxRef} style={{ position: "relative", width: "100%", height: "100%", background: "#000" }}>
       {label ? <div style={{position:"absolute",top:6,left:6,zIndex:5,background:"rgba(0,0,0,0.7)",color:"#fff",padding:"3px 8px",borderRadius:999,fontSize:12}}>{label}</div> : null}
-      <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+      <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       <button onClick={goFull} style={{ position: "absolute", top: 5, right: 5, zIndex: 5, background: "rgba(0,0,0,0.7)", color: "white", border: "none", borderRadius: 999, width: 34, height: 34, cursor: "pointer", fontSize: 14 }}>⛶</button>
     </div>
   );
@@ -426,7 +426,7 @@ function limitSpeed(call: any) {
         if (sender.track?.kind === "video") {
           const p = sender.getParameters();
           if (!p.encodings?.length) p.encodings = [{}];
-          p.encodings[0].maxBitrate = 700000;
+          p.encodings[0].maxBitrate = 900000;
           p.encodings[0].maxFramerate = 24;
           p.degradationPreference = "maintain-framerate";
           sender.setParameters(p).catch(() => {});
@@ -443,7 +443,7 @@ function makeBeautyStream(rawStream: any) {
   video.playsInline = true;
   video.play().catch(() => {});
 
-  const W = 480, H = 360;
+  const W = 360, H = 480;
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const ctx: any = canvas.getContext("2d");
@@ -453,7 +453,7 @@ function makeBeautyStream(rawStream: any) {
   const tctx: any = temp.getContext("2d");
 
   const small = document.createElement("canvas");
-  small.width = 120; small.height = 90;
+  small.width = 90; small.height = 120;
   const sctx: any = small.getContext("2d");
 
   const slim = 0.32;
@@ -476,8 +476,8 @@ function makeBeautyStream(rawStream: any) {
 
     // Correct camera center crop
     const vw = video.videoWidth, vh = video.videoHeight;
-    const cropW = Math.min(vw, vh * 4 / 3);
-    const cropH = cropW * 3 / 4;
+    const cropW = Math.min(vw, vh * 3 / 4);
+    const cropH = cropW * 4 / 3;
     const offX = (vw - cropW) / 2;
     const offY = (vh - cropH) / 2;
 
@@ -488,8 +488,8 @@ function makeBeautyStream(rawStream: any) {
     ctx.globalAlpha = 1;
     ctx.drawImage(temp, 0, 0);
 
-    sctx.drawImage(temp, 0, 0, 1200, 90);
-    ctx.globalAlpha = 0.25;
+    sctx.drawImage(temp, 0, 0, 90, 120);
+    ctx.globalAlpha = 0.2;
     ctx.drawImage(small, 0, 0, W, H);
     ctx.globalAlpha = 1;
   };
