@@ -147,7 +147,7 @@ export default function Home() {
         if (sender.track?.kind === "video") {
           const p = sender.getParameters();
           if (!p.encodings?.length) p.encodings = [{}];
-          p.encodings[0].maxBitrate = 350000;
+          p.encodings[0].maxBitrate = 700000;
           p.encodings[0].maxFramerate = 24;
           p.degradationPreference = "maintain-framerate";
           sender.setParameters(p).catch(() => {});
