@@ -158,7 +158,6 @@ export default function Home() {
 }; 
           const call: any = peer.call("royal-room-" + room + "-teacher", stream);
          call.on("stream", (rs: any) => addPeer("royal-room-" + room + "-teacher", rs, "Teacher"));
-          const call: any = peer.call("royal-room-" + room + "-teacher", stream);
 limitSpeed(call); 
           call.on("close", () => removePeer("royal-room-" + room + "-teacher"));
        }
