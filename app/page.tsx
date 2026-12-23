@@ -443,7 +443,7 @@ function makeBeautyStream(rawStream: any) {
   video.playsInline = true;
   video.play().catch(() => {});
 
-  const W = 384, H = 288;
+  const W = 320, H = 240;
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const ctx: any = canvas.getContext("2d");
@@ -452,50 +452,50 @@ function makeBeautyStream(rawStream: any) {
   temp.width = W; temp.height = H;
   const tctx: any = temp.getContext("2d");
 
-  // Small canvas for smooth, no blur = fast
   const small = document.createElement("canvas");
-  small.width = 96; small.height = 72;
+  small.width = 80; small.height = 60;
   const sctx: any = small.getContext("2d");
 
   const slim = 0.32;
   const slices: any[] = [];
-  for (let x = 0; x < W; x += 12) {
+  for (let x = 0; x < W; x += 16) {
     const map = (xx: number) => {
       const u = (xx - W/2) / (W/2);
       return Math.max(0, Math.min(W-1, W/2 + (u + slim * u * (1 - u*u)) * (W/2)));
     };
-    const sx = map(x), sx2 = map(x + 12);
-    slices.push({ x, sx, sw: Math.max(1, sx2 - sx) });
+    const sx = map(x), sx2 = map(x + 16);
+    slices.push({ x, sx: sx / W, sw: Math.max(1, sx2 - sx) / W });
   }
 
   let last = 0;
   const draw = (t: number) => {
     requestAnimationFrame(draw);
-    if (t - last < 33) return;
+    if (t - last < 42) return;
     last = t;
-    if (video.readyState < 2) return;
+    if (video.readyState < 2 || !video.videoWidth) return;
 
-    // 1. Slim
-    tctx.filter = "brightness(1.12) saturate(1.12)";
+    // Correct camera center crop
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const cropW = Math.min(vw, vh * 4 / 3);
+    const cropH = cropW * 3 / 4;
+    const offX = (vw - cropW) / 2;
+    const offY = (vh - cropH) / 2;
+
     for (const s of slices) {
-      tctx.drawImage(video, s.sx, 0, s.sw, H, s.x, 0, 12, H);
+      tctx.drawImage(video, offX + s.sx * cropW, offY, s.sw * cropW, cropH, s.x, 0, 16, H);
     }
 
-    // 2. Main
     ctx.globalAlpha = 1;
-    ctx.filter = "none";
     ctx.drawImage(temp, 0, 0);
 
-    // 3. Smooth fast, no blur
-    sctx.drawImage(temp, 0, 0, 96, 72);
-    ctx.globalAlpha = 0.45;
+    sctx.drawImage(temp, 0, 0, 80, 60);
+    ctx.globalAlpha = 0.4;
     ctx.drawImage(small, 0, 0, W, H);
-
     ctx.globalAlpha = 1;
   };
   requestAnimationFrame(draw);
 
-  const canvasStream: any = (canvas as any).captureStream(30);
+  const canvasStream: any = (canvas as any).captureStream(24);
   const audioTrack = rawStream.getAudioTracks()[0];
   if (audioTrack) canvasStream.addTrack(audioTrack);
   return canvasStream;
