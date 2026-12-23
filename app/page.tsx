@@ -426,7 +426,7 @@ function limitSpeed(call: any) {
         if (sender.track?.kind === "video") {
           const p = sender.getParameters();
           if (!p.encodings?.length) p.encodings = [{}];
-          p.encodings[0].maxBitrate = 350000;
+          p.encodings[0].maxBitrate = 700000;
           p.encodings[0].maxFramerate = 24;
           p.degradationPreference = "maintain-framerate";
           sender.setParameters(p).catch(() => {});
@@ -443,7 +443,7 @@ function makeBeautyStream(rawStream: any) {
   video.playsInline = true;
   video.play().catch(() => {});
 
-  const W = 320, H = 240;
+  const W = 480, H = 360;
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const ctx: any = canvas.getContext("2d");
@@ -453,7 +453,7 @@ function makeBeautyStream(rawStream: any) {
   const tctx: any = temp.getContext("2d");
 
   const small = document.createElement("canvas");
-  small.width = 80; small.height = 60;
+  small.width = 120; small.height = 90;
   const sctx: any = small.getContext("2d");
 
   const slim = 0.32;
@@ -488,8 +488,8 @@ function makeBeautyStream(rawStream: any) {
     ctx.globalAlpha = 1;
     ctx.drawImage(temp, 0, 0);
 
-    sctx.drawImage(temp, 0, 0, 80, 60);
-    ctx.globalAlpha = 0.4;
+    sctx.drawImage(temp, 0, 0, 1200, 90);
+    ctx.globalAlpha = 0.25;
     ctx.drawImage(small, 0, 0, W, H);
     ctx.globalAlpha = 1;
   };
