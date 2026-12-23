@@ -113,7 +113,7 @@ export default function Home() {
    if (!name.trim()) return alert("Enter your name");
    localStorage.setItem('royal_profile', JSON.stringify({name, room, role, classNum}))
    try {
-     const rawStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+     const rawStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24 } }, audio: true }); 
       const stream = makeBeautyStream(rawStream);
      myStreamRef.current = stream;
      const safeName = cleanName(name);
@@ -147,7 +147,7 @@ export default function Home() {
         if (sender.track?.kind === "video") {
           const p = sender.getParameters();
           if (!p.encodings?.length) p.encodings = [{}];
-          p.encodings[0].maxBitrate = 900000;
+          p.encodings[0].maxBitrate = 1400000;
           p.encodings[0].maxFramerate = 24;
           p.degradationPreference = "maintain-framerate";
           sender.setParameters(p).catch(() => {});
@@ -426,7 +426,7 @@ function limitSpeed(call: any) {
         if (sender.track?.kind === "video") {
           const p = sender.getParameters();
           if (!p.encodings?.length) p.encodings = [{}];
-          p.encodings[0].maxBitrate = 900000;
+          p.encodings[0].maxBitrate = 1400000;
           p.encodings[0].maxFramerate = 24;
           p.degradationPreference = "maintain-framerate";
           sender.setParameters(p).catch(() => {});
@@ -443,7 +443,7 @@ function makeBeautyStream(rawStream: any) {
   video.playsInline = true;
   video.play().catch(() => {});
 
-  const W = 360, H = 480;
+  const W = 540, H = 720;
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const ctx: any = canvas.getContext("2d");
@@ -453,7 +453,7 @@ function makeBeautyStream(rawStream: any) {
   const tctx: any = temp.getContext("2d");
 
   const small = document.createElement("canvas");
-  small.width = 90; small.height = 120;
+  small.width = 135; small.height = 180;
   const sctx: any = small.getContext("2d");
 
   const slim = 0.32;
@@ -488,8 +488,8 @@ function makeBeautyStream(rawStream: any) {
     ctx.globalAlpha = 1;
     ctx.drawImage(temp, 0, 0);
 
-    sctx.drawImage(temp, 0, 0, 90, 120);
-    ctx.globalAlpha = 0.2;
+    sctx.drawImage(temp, 0, 0, 135, 180);
+    ctx.globalAlpha = 0.15;
     ctx.drawImage(small, 0, 0, W, H);
     ctx.globalAlpha = 1;
   };
