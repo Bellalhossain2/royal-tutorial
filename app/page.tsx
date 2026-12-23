@@ -44,8 +44,13 @@ export default function Home() {
  const [name, setName] = useState<string>("");
  const [room, setRoom] = useState<string>("111");
  const [classNum, setClassNum] = useState<string>("1");
- const [isTeacherOnline, setIsTeacherOnline] = useState(false); 
- useEffect(() => {
+ const [isTeacherOnline, setIsTeacherOnline] = useState(false);
+   const [filterOn, setFilterOn] = useState(false);
+const filterOnRef = useRef(false);
+const rawStreamRef = useRef<any>(null);
+const beautyStreamRef = useRef<any>(null);
+const callsRef = useRef<any[]>([]); 
+   useEffect(() => {
    const p = JSON.parse(localStorage.getItem('royal_profile') || 'null')
    if (p) {
      setName(p.name); setRoom(p.room); setRole(p.role);
@@ -114,9 +119,12 @@ export default function Home() {
    localStorage.setItem('royal_profile', JSON.stringify({name, room, role, classNum}))
    try {
      const rawStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24 } }, audio: true }); 
-      const stream = makeBeautyStream(rawStream);
-     myStreamRef.current = stream;
-     const safeName = cleanName(name);
+      const beautyStream = makeBeautyStream(rawStream);
+rawStreamRef.current = rawStream;
+beautyStreamRef.current = beautyStream;
+const stream = rawStream;
+myStreamRef.current = stream; 
+      const safeName = cleanName(name);
      const peerId = role === "teacher" ? "royal-room-" + room + "-teacher" : "royal-room-" + room + "-" + safeName + "-" + Math.floor(Math.random() * 10000);
      const peer = new Peer(peerId);
      peerRef.current = peer;
@@ -261,8 +269,20 @@ const toggleMute = () => {
    try { await (navigator as any).wakeLock.request("screen"); } catch (e) {}
    alert("Cast TV:\nAndroid: Swipe down - Tap Cast - Select TV\n iPhone: Swipe down - Tap Screen Mirroring - Select TV\nVideo will come on TV!");
  };
-
- const currentIds = [...(CLASS_IDS[classNum] || [111])];
+const toggleFilter = async () => {
+  const next = !filterOnRef.current;
+  const target = next ? beautyStreamRef.current : rawStreamRef.current;
+  if (!target) return;
+  filterOnRef.current = next;
+  setFilterOn(next);
+  myStreamRef.current = target;
+  const track = target.getVideoTracks()[0];
+  for (const call of callsRef.current) {
+    const sender = call.peerConnection?.getSenders().find((s: any) => s.track?.kind === "video");
+    if (sender && track) await sender.replaceTrack(track);
+  }
+}; 
+   const currentIds = [...(CLASS_IDS[classNum] || [111])];
  if (!currentIds.includes(Number(room))) currentIds.push(Number(room));
  const frameDiv = <div style={{ position: "absolute", inset: 0, borderRadius: 10, boxShadow: FRAME, pointerEvents: "none", zIndex: 3 }} />;
 
@@ -369,7 +389,8 @@ const toggleMute = () => {
        <button onClick={toggleMute} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"#ef4444", color: "white", cursor: "pointer" }}>{muted ? "Unmute" : "Mute"}</button>
        <button onClick={toggleCam} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"#7c3aed", color: "white", cursor: "pointer" }}>{camOff ? "Camera On" : "Camera Off"}</button>
        <button onClick={toggleRaise} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"#1e3a8a", color: "white", fontWeight: "bold", cursor: "pointer" }}>{myRaised ? "Lower Hand" : "Raise Hand"}</button>
-       {role === "teacher" && <button onClick={toggleMuteAll} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#ef4444", color: "white", cursor: "pointer" }}>{allMuted ? "Unmute All" : "Mute All"}</button>}
+        <button onClick={toggleFilter} style={{...btn, background: filterOn ? "#7c3aed" : "#374151"}}>{filterOn ? "✨ Filter ON" : "✨ Filter"}</button> 
+        {role === "teacher" && <button onClick={toggleMuteAll} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#ef4444", color: "white", cursor: "pointer" }}>{allMuted ? "Unmute All" : "Mute All"}</button>}
      </div>
      <button onClick={toggleProjector} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#2563eb", color: "white", cursor: "pointer", marginTop: 10 }}>Projector Mode</button>
      <button onClick={toggleCast} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#9333ea", color: "white", cursor: "pointer", marginLeft: 10, marginTop: 10 }}>Cast TV</button>
