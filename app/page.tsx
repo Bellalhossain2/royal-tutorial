@@ -389,7 +389,7 @@ const toggleFilter = async () => {
        <button onClick={toggleMute} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"#ef4444", color: "white", cursor: "pointer" }}>{muted ? "Unmute" : "Mute"}</button>
        <button onClick={toggleCam} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"#7c3aed", color: "white", cursor: "pointer" }}>{camOff ? "Camera On" : "Camera Off"}</button>
        <button onClick={toggleRaise} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background:"#1e3a8a", color: "white", fontWeight: "bold", cursor: "pointer" }}>{myRaised ? "Lower Hand" : "Raise Hand"}</button>
-        <button onClick={toggleFilter} style={{...btn, background: filterOn ? "#7c3aed" : "#374151"}}>{filterOn ? "✨ Filter ON" : "✨ Filter"}</button> 
+      <button onClick={toggleFilter} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: filterOn ? "#ec4899" : "#374151", color: "white" }}>{filterOn ? "✨ Filter ON" : "✨ Filter"}</button> 
         {role === "teacher" && <button onClick={toggleMuteAll} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#ef4444", color: "white", cursor: "pointer" }}>{allMuted ? "Unmute All" : "Mute All"}</button>}
      </div>
      <button onClick={toggleProjector} style={{ padding: "10px 16px", borderRadius: 999, border: "none", background: "#2563eb", color: "white", cursor: "pointer", marginTop: 10 }}>Projector Mode</button>
