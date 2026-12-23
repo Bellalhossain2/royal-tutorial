@@ -164,14 +164,16 @@ myStreamRef.current = stream;
     } catch {}
   }, 1000);
 }; 
-          const call: any = peer.call("royal-room-" + room + "-teacher", stream);
+          const call: any = peer.call("royal-room-" + room + "-teacher", myStreamRef.current);
+          callsRef.current.push(call);
          call.on("stream", (rs: any) => addPeer("royal-room-" + room + "-teacher", rs, "Teacher"));
 limitSpeed(call); 
           call.on("close", () => removePeer("royal-room-" + room + "-teacher"));
        }
      });
      peer.on("call", (call: any) => {
-       call.answer(stream);
+        callsRef.current.push(call);
+        call.answer(myStreamRef.current); 
         limitSpeed(call);
        call.on("stream", (rs: any) => {
          let dn = call.peer.includes("teacher") ? "Teacher" : call.peer;
