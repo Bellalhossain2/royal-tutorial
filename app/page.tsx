@@ -339,7 +339,7 @@ const toggleMute = () => {
          {role === "student" && (
            <div style={{ background: "#222", borderRadius: 10, overflow: "hidden", height: 180, position: "relative", boxShadow: FRAME }}>
              <p style={{ position: "absolute", top: 5, left: 8, zIndex: 4, background: "black", padding: "2px 8px", borderRadius: 10, fontSize: 12, margin: 0 }}>You - {name} {myRaised ? "✋" : ""}</p>
-             <video ref={myVideoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+             <video ref={myVideoRef} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
              {frameDiv}
            </div>
          )}
