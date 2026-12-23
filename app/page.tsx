@@ -392,7 +392,7 @@ function PeerVideoFull({ stream, label, frameDiv }: any) {
     } catch(e:any) { alert("Full screen block: " + e.message); }
   };
   return (
-    <div ref={boxRef} style={{ position: "relative", width: "100%", height: "auto",aspectRatio:"4\3", background: "#000" }}>
+    <div ref={boxRef} style={{ position: "relative", width: "100%", height: "auto",aspectRatio:"4/3", background: "#000" }}>
       {label ? <div style={{position:"absolute",top:8,left:8,zIndex:5,background:"rgba(0,0,0,0.7)",color:"#fff",padding:"4px 10px",borderRadius:999,fontSize:13}}>{label}</div> : null}
       <video ref={ref} autoPlay playsInline style={{ width: "100%", height: "100%", objectFit: "contain" }} />
       <button onClick={goFull} style={{ position: "absolute", top: 5, right: 5, zIndex: 5, background: "rgba(0,0,0,0.7)", color: "white", border: "none", borderRadius: 999, width: 38, height: 38, cursor: "pointer", fontSize: 16 }}>⛶</button>
