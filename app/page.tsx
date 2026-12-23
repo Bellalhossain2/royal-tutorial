@@ -419,6 +419,23 @@ function PeerVideoSmall({ stream, label }: any) {
     </div>
   );
 }
+function limitSpeed(call: any) {
+  setTimeout(() => {
+    try {
+      call.peerConnection?.getSenders().forEach((sender: any) => {
+        if (sender.track?.kind === "video") {
+          const p = sender.getParameters();
+          if (!p.encodings?.length) p.encodings = [{}];
+          p.encodings[0].maxBitrate = 350000;
+          p.encodings[0].maxFramerate = 24;
+          p.degradationPreference = "maintain-framerate";
+          sender.setParameters(p).catch(() => {});
+        }
+      });
+    } catch {}
+  }, 1000);
+}
+
 function makeBeautyStream(rawStream: any) {
   const video = document.createElement("video");
   video.srcObject = rawStream;
