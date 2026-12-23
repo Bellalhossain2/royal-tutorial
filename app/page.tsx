@@ -44,7 +44,7 @@ export default function Home() {
  const [name, setName] = useState<string>("");
  const [room, setRoom] = useState<string>("111");
  const [classNum, setClassNum] = useState<string>("1");
- const [isteacherOnline, setIsTeacherOnline] = useState(false);
+ const [isTeacherOnline, setIsTeacherOnline] = useState(false);
  useEffect(() => {
    const p = JSON.parse(localStorage.getItem('royal_profile') || 'null')
    if (p) {
